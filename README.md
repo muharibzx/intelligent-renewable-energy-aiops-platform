@@ -81,7 +81,7 @@ Requires Python 3.11+.
 
 ```bash
 git clone <repository-url>
-cd aiops-functional-repo
+cd intelligent-renewable-energy-aiops-platform
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
