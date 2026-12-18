@@ -1,0 +1,447 @@
+{
+  "data": "synthetic demonstration dataset (not a live grid)",
+  "rows_processed": 695,
+  "model_metrics": {
+    "target": "net_load_kw",
+    "model": "RandomForestRegressor",
+    "train_rows": 556,
+    "test_rows": 139,
+    "mae_kw": 25.92,
+    "rmse_kw": 42.744,
+    "r2": 0.8507,
+    "mean_actual_net_load_kw": 240.88,
+    "note": "Evaluated on a chronological hold-out of SYNTHETIC data."
+  },
+  "feature_importance": {
+    "net_load_lag_1": 0.4136,
+    "hour_cos": 0.1474,
+    "hour": 0.1349,
+    "wind_speed_ms": 0.0884,
+    "solar_lag_1": 0.057,
+    "cloud_cover_pct": 0.0532,
+    "load_lag_1": 0.0363,
+    "load_lag_24": 0.0162,
+    "renewable_lag_1": 0.015,
+    "hour_sin": 0.009,
+    "net_load_roll_6": 0.0088,
+    "wind_lag_1": 0.0064,
+    "battery_soc_pct": 0.0058,
+    "temperature_c": 0.0055,
+    "day_of_week": 0.0022,
+    "is_weekend": 0.0004
+  },
+  "forecast_next_24h": [
+    {
+      "timestamp": "2026-12-01T00:00:00",
+      "predicted_net_load_kw": 245.07,
+      "assumed_solar_kw": 0.41,
+      "assumed_wind_kw": 43.11,
+      "implied_load_kw": 288.59
+    },
+    {
+      "timestamp": "2026-12-01T01:00:00",
+      "predicted_net_load_kw": 237.46,
+      "assumed_solar_kw": 0.22,
+      "assumed_wind_kw": 57.68,
+      "implied_load_kw": 295.36
+    },
+    {
+      "timestamp": "2026-12-01T02:00:00",
+      "predicted_net_load_kw": 261.66,
+      "assumed_solar_kw": 0.67,
+      "assumed_wind_kw": 56.6,
+      "implied_load_kw": 318.93
+    },
+    {
+      "timestamp": "2026-12-01T03:00:00",
+      "predicted_net_load_kw": 238.0,
+      "assumed_solar_kw": 0.0,
+      "assumed_wind_kw": 73.82,
+      "implied_load_kw": 311.82
+    },
+    {
+      "timestamp": "2026-12-01T04:00:00",
+      "predicted_net_load_kw": 280.6,
+      "assumed_solar_kw": 0.77,
+      "assumed_wind_kw": 33.5,
+      "implied_load_kw": 314.87
+    },
+    {
+      "timestamp": "2026-12-01T05:00:00",
+      "predicted_net_load_kw": 297.81,
+      "assumed_solar_kw": 2.47,
+      "assumed_wind_kw": 37.38,
+      "implied_load_kw": 337.66
+    },
+    {
+      "timestamp": "2026-12-01T06:00:00",
+      "predicted_net_load_kw": 201.28,
+      "assumed_solar_kw": 18.51,
+      "assumed_wind_kw": 127.43,
+      "implied_load_kw": 347.22
+    },
+    {
+      "timestamp": "2026-12-01T07:00:00",
+      "predicted_net_load_kw": 267.13,
+      "assumed_solar_kw": 47.32,
+      "assumed_wind_kw": 44.99,
+      "implied_load_kw": 359.44
+    },
+    {
+      "timestamp": "2026-12-01T08:00:00",
+      "predicted_net_load_kw": 292.66,
+      "assumed_solar_kw": 32.71,
+      "assumed_wind_kw": 23.04,
+      "implied_load_kw": 348.41
+    },
+    {
+      "timestamp": "2026-12-01T09:00:00",
+      "predicted_net_load_kw": 268.91,
+      "assumed_solar_kw": 86.19,
+      "assumed_wind_kw": 23.45,
+      "implied_load_kw": 378.55
+    },
+    {
+      "timestamp": "2026-12-01T10:00:00",
+      "predicted_net_load_kw": 231.44,
+      "assumed_solar_kw": 126.15,
+      "assumed_wind_kw": 20.55,
+      "implied_load_kw": 378.14
+    },
+    {
+      "timestamp": "2026-12-01T11:00:00",
+      "predicted_net_load_kw": 195.39,
+      "assumed_solar_kw": 116.97,
+      "assumed_wind_kw": 76.99,
+      "implied_load_kw": 389.35
+    },
+    {
+      "timestamp": "2026-12-01T12:00:00",
+      "predicted_net_load_kw": 189.06,
+      "assumed_solar_kw": 151.46,
+      "assumed_wind_kw": 32.12,
+      "implied_load_kw": 372.64
+    },
+    {
+      "timestamp": "2026-12-01T13:00:00",
+      "predicted_net_load_kw": 190.77,
+      "assumed_solar_kw": 129.66,
+      "assumed_wind_kw": 27.3,
+      "implied_load_kw": 347.73
+    },
+    {
+      "timestamp": "2026-12-01T14:00:00",
+      "predicted_net_load_kw": 175.35,
+      "assumed_solar_kw": 134.82,
+      "assumed_wind_kw": 38.86,
+      "implied_load_kw": 349.03
+    },
+    {
+      "timestamp": "2026-12-01T15:00:00",
+      "predicted_net_load_kw": 202.97,
+      "assumed_solar_kw": 101.64,
+      "assumed_wind_kw": 58.4,
+      "implied_load_kw": 363.01
+    },
+    {
+      "timestamp": "2026-12-01T16:00:00",
+      "predicted_net_load_kw": 249.23,
+      "assumed_solar_kw": 121.24,
+      "assumed_wind_kw": 20.92,
+      "implied_load_kw": 391.39
+    },
+    {
+      "timestamp": "2026-12-01T17:00:00",
+      "predicted_net_load_kw": 291.96,
+      "assumed_solar_kw": 65.78,
+      "assumed_wind_kw": 18.27,
+      "implied_load_kw": 376.01
+    },
+    {
+      "timestamp": "2026-12-01T18:00:00",
+      "predicted_net_load_kw": 357.31,
+      "assumed_solar_kw": 53.98,
+      "assumed_wind_kw": 43.87,
+      "implied_load_kw": 455.16
+    },
+    {
+      "timestamp": "2026-12-01T19:00:00",
+      "predicted_net_load_kw": 385.56,
+      "assumed_solar_kw": 29.53,
+      "assumed_wind_kw": 54.03,
+      "implied_load_kw": 469.12
+    },
+    {
+      "timestamp": "2026-12-01T20:00:00",
+      "predicted_net_load_kw": 377.18,
+      "assumed_solar_kw": 0.0,
+      "assumed_wind_kw": 50.57,
+      "implied_load_kw": 427.75
+    },
+    {
+      "timestamp": "2026-12-01T21:00:00",
+      "predicted_net_load_kw": 374.31,
+      "assumed_solar_kw": 0.0,
+      "assumed_wind_kw": 18.07,
+      "implied_load_kw": 392.38
+    },
+    {
+      "timestamp": "2026-12-01T22:00:00",
+      "predicted_net_load_kw": 298.37,
+      "assumed_solar_kw": 0.0,
+      "assumed_wind_kw": 50.89,
+      "implied_load_kw": 349.26
+    },
+    {
+      "timestamp": "2026-12-01T23:00:00",
+      "predicted_net_load_kw": 314.54,
+      "assumed_solar_kw": 1.68,
+      "assumed_wind_kw": 40.67,
+      "implied_load_kw": 356.89
+    }
+  ],
+  "anomalies": [
+    {
+      "timestamp": "2026-11-02T12:00:00",
+      "severity": "warning",
+      "reasons": [
+        "isolation_forest_outlier"
+      ],
+      "solar_kw": 171.62,
+      "wind_kw": 158.6,
+      "load_kw": 366.0,
+      "net_load_kw": 35.78,
+      "voltage_v": 400.33,
+      "frequency_hz": 50.043
+    },
+    {
+      "timestamp": "2026-11-02T15:00:00",
+      "severity": "warning",
+      "reasons": [
+        "isolation_forest_outlier"
+      ],
+      "solar_kw": 124.5,
+      "wind_kw": 133.4,
+      "load_kw": 394.78,
+      "net_load_kw": 136.88,
+      "voltage_v": 396.71,
+      "frequency_hz": 49.916
+    },
+    {
+      "timestamp": "2026-11-07T06:00:00",
+      "severity": "critical",
+      "reasons": [
+        "voltage_out_of_limits"
+      ],
+      "solar_kw": 39.82,
+      "wind_kw": 31.22,
+      "load_kw": 350.13,
+      "net_load_kw": 279.09,
+      "voltage_v": 452.0,
+      "frequency_hz": 49.853
+    },
+    {
+      "timestamp": "2026-11-07T07:00:00",
+      "severity": "critical",
+      "reasons": [
+        "voltage_out_of_limits"
+      ],
+      "solar_kw": 70.62,
+      "wind_kw": 28.59,
+      "load_kw": 357.2,
+      "net_load_kw": 257.99,
+      "voltage_v": 447.0,
+      "frequency_hz": 49.826
+    },
+    {
+      "timestamp": "2026-11-07T14:00:00",
+      "severity": "warning",
+      "reasons": [
+        "isolation_forest_outlier"
+      ],
+      "solar_kw": 307.4,
+      "wind_kw": 135.21,
+      "load_kw": 361.83,
+      "net_load_kw": -80.78,
+      "voltage_v": 399.93,
+      "frequency_hz": 50.07
+    },
+    {
+      "timestamp": "2026-11-08T14:00:00",
+      "severity": "warning",
+      "reasons": [
+        "isolation_forest_outlier"
+      ],
+      "solar_kw": 291.64,
+      "wind_kw": 95.35,
+      "load_kw": 334.65,
+      "net_load_kw": -52.34,
+      "voltage_v": 403.44,
+      "frequency_hz": 50.057
+    },
+    {
+      "timestamp": "2026-11-09T12:00:00",
+      "severity": "warning",
+      "reasons": [
+        "isolation_forest_outlier"
+      ],
+      "solar_kw": 338.27,
+      "wind_kw": 18.31,
+      "load_kw": 373.97,
+      "net_load_kw": 17.39,
+      "voltage_v": 401.87,
+      "frequency_hz": 50.045
+    },
+    {
+      "timestamp": "2026-11-10T19:00:00",
+      "severity": "warning",
+      "reasons": [
+        "isolation_forest_outlier"
+      ],
+      "solar_kw": 46.59,
+      "wind_kw": 2.77,
+      "load_kw": 487.78,
+      "net_load_kw": 438.42,
+      "voltage_v": 390.17,
+      "frequency_hz": 49.649
+    },
+    {
+      "timestamp": "2026-11-14T04:00:00",
+      "severity": "warning",
+      "reasons": [
+        "isolation_forest_outlier"
+      ],
+      "solar_kw": 0.0,
+      "wind_kw": 139.77,
+      "load_kw": 273.3,
+      "net_load_kw": 133.53,
+      "voltage_v": 394.26,
+      "frequency_hz": 49.968
+    },
+    {
+      "timestamp": "2026-11-14T08:00:00",
+      "severity": "critical",
+      "reasons": [
+        "frequency_out_of_limits"
+      ],
+      "solar_kw": 67.13,
+      "wind_kw": 41.21,
+      "load_kw": 403.34,
+      "net_load_kw": 295.0,
+      "voltage_v": 394.87,
+      "frequency_hz": 48.9
+    },
+    {
+      "timestamp": "2026-11-14T17:00:00",
+      "severity": "warning",
+      "reasons": [
+        "isolation_forest_outlier"
+      ],
+      "solar_kw": 108.9,
+      "wind_kw": 185.47,
+      "load_kw": 425.15,
+      "net_load_kw": 130.78,
+      "voltage_v": 401.73,
+      "frequency_hz": 49.888
+    },
+    {
+      "timestamp": "2026-11-25T14:00:00",
+      "severity": "warning",
+      "reasons": [
+        "isolation_forest_outlier"
+      ],
+      "solar_kw": 322.91,
+      "wind_kw": 126.99,
+      "load_kw": 334.14,
+      "net_load_kw": -115.76,
+      "voltage_v": 397.63,
+      "frequency_hz": 50.093
+    },
+    {
+      "timestamp": "2026-11-26T00:00:00",
+      "severity": "warning",
+      "reasons": [
+        "isolation_forest_outlier"
+      ],
+      "solar_kw": 0.0,
+      "wind_kw": 102.58,
+      "load_kw": 547.3,
+      "net_load_kw": 444.72,
+      "voltage_v": 396.47,
+      "frequency_hz": 49.897
+    },
+    {
+      "timestamp": "2026-11-26T12:00:00",
+      "severity": "warning",
+      "reasons": [
+        "isolation_forest_outlier"
+      ],
+      "solar_kw": 324.39,
+      "wind_kw": 120.54,
+      "load_kw": 390.48,
+      "net_load_kw": -54.45,
+      "voltage_v": 402.32,
+      "frequency_hz": 50.025
+    },
+    {
+      "timestamp": "2026-11-26T13:00:00",
+      "severity": "warning",
+      "reasons": [
+        "isolation_forest_outlier"
+      ],
+      "solar_kw": 283.84,
+      "wind_kw": 189.2,
+      "load_kw": 361.35,
+      "net_load_kw": -111.69,
+      "voltage_v": 402.77,
+      "frequency_hz": 50.082
+    },
+    {
+      "timestamp": "2026-11-26T14:00:00",
+      "severity": "warning",
+      "reasons": [
+        "isolation_forest_outlier"
+      ],
+      "solar_kw": 313.3,
+      "wind_kw": 85.38,
+      "load_kw": 350.67,
+      "net_load_kw": -48.01,
+      "voltage_v": 399.58,
+      "frequency_hz": 50.014
+    },
+    {
+      "timestamp": "2026-11-26T15:00:00",
+      "severity": "warning",
+      "reasons": [
+        "isolation_forest_outlier"
+      ],
+      "solar_kw": 299.16,
+      "wind_kw": 102.41,
+      "load_kw": 370.88,
+      "net_load_kw": -30.69,
+      "voltage_v": 400.08,
+      "frequency_hz": 50.026
+    }
+  ],
+  "alerts": [
+    {
+      "level": "informational",
+      "type": "low_renewable_share",
+      "message": "Renewables are supplying only 13.1% of load.",
+      "evidence": {
+        "renewable_share_pct": 13.12
+      },
+      "recommendation": "Expect higher net load; verify storage availability."
+    },
+    {
+      "level": "critical",
+      "type": "anomalies_detected",
+      "message": "17 anomalous readings detected (3 critical).",
+      "evidence": {
+        "anomaly_count": 17,
+        "critical_count": 3
+      },
+      "recommendation": "Review the anomaly list with supporting evidence before acting."
+    }
+  ]
+}
