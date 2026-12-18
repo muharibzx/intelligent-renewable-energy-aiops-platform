@@ -1,0 +1,29 @@
+{
+  "target": "net_load_kw",
+  "model": "RandomForestRegressor",
+  "train_rows": 556,
+  "test_rows": 139,
+  "mae_kw": 25.92,
+  "rmse_kw": 42.744,
+  "r2": 0.8507,
+  "mean_actual_net_load_kw": 240.88,
+  "note": "Evaluated on a chronological hold-out of SYNTHETIC data.",
+  "feature_importance": {
+    "net_load_lag_1": 0.4136,
+    "hour_cos": 0.1474,
+    "hour": 0.1349,
+    "wind_speed_ms": 0.0884,
+    "solar_lag_1": 0.057,
+    "cloud_cover_pct": 0.0532,
+    "load_lag_1": 0.0363,
+    "load_lag_24": 0.0162,
+    "renewable_lag_1": 0.015,
+    "hour_sin": 0.009,
+    "net_load_roll_6": 0.0088,
+    "wind_lag_1": 0.0064,
+    "battery_soc_pct": 0.0058,
+    "temperature_c": 0.0055,
+    "day_of_week": 0.0022,
+    "is_weekend": 0.0004
+  }
+}

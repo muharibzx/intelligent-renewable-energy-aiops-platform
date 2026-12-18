@@ -1,0 +1,11 @@
+services:
+  aiops:
+    build: .
+    container_name: renewable-grid-aiops
+    ports:
+      - "8000:8000"
+    environment:
+      AIOPS_RANDOM_SEED: "42"
+      AIOPS_FORECAST_HORIZON: "24"
+      AIOPS_NET_LOAD_ALERT_KW: "420"
+    restart: unless-stopped
