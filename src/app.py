@@ -9,21 +9,24 @@ alerts) is built once and cached; it is rebuilt on process restart.
 from __future__ import annotations
 
 from functools import lru_cache
+from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Query
 from fastapi.responses import HTMLResponse
 
 from .alerts import generate_alerts
+from .battery import BatterySpec, optimise_dispatch
 from .anomaly import anomalies_to_records, detect_anomalies
 from .config import settings
 from .forecast import forecast_next_hours, train_forecast_model
+from .insights import baselines, data_quality, incidents
 from .pipeline import prepare_dataset
 
 app = FastAPI(
     title="Renewable Grid AIOps Platform",
     description="Intelligent Renewable Energy Grid Integration AIOps "
                 "Platform - functional demonstration on synthetic data.",
-    version="1.0.0",
+    version="1.2.0",
 )
 
 
@@ -35,13 +38,21 @@ def platform_state() -> dict:
         result.model, df, horizon=settings.forecast_horizon_hours)
     anomalies = detect_anomalies(df, seed=settings.random_seed)
     alerts = generate_alerts(df, forecast, anomalies)
+    soc = float(df["battery_soc_pct"].iloc[-1])
+    dispatch = optimise_dispatch(forecast, BatterySpec(
+        capacity_kwh=settings.battery_capacity_kwh,
+        max_power_kw=settings.battery_max_power_kw,
+        initial_soc_pct=soc if 20 <= soc <= 90 else 55.0))
     return {"df": df, "result": result, "forecast": forecast,
-            "anomalies": anomalies, "alerts": alerts}
+            "anomalies": anomalies, "alerts": alerts, "dispatch": dispatch,
+            "baselines": baselines(df), "data_quality": data_quality(df),
+            "incidents": incidents(alerts)}
 
 
 @app.get("/api/health")
 def health() -> dict:
     return {"status": "ok", "service": "renewable-grid-aiops",
+            "version": app.version,
             "data": "synthetic demonstration dataset"}
 
 
@@ -68,6 +79,10 @@ def summary() -> dict:
         "model_metrics": state["result"].metrics,
         "anomaly_count": int(len(state["anomalies"])),
         "active_alerts": state["alerts"],
+        "dispatch_metrics": state["dispatch"]["metrics"],
+        "baselines": state["baselines"],
+        "data_quality": state["data_quality"],
+        "open_incidents": state["incidents"],
     }
 
 
@@ -84,8 +99,26 @@ def forecast() -> dict:
     }
 
 
+@app.get("/api/history")
+def history(hours: int = Query(168, ge=1, le=720)) -> dict:
+    """Recent telemetry for dashboard charts (default: last 7 days)."""
+    df = platform_state()["df"].tail(hours)
+    cols = ["timestamp", "solar_kw", "wind_kw", "load_kw", "net_load_kw",
+            "battery_soc_pct", "voltage_v", "frequency_hz"]
+    records = df[cols].copy()
+    records["timestamp"] = records["timestamp"].astype(str)
+    return {"hours": int(len(records)),
+            "records": records.round(2).to_dict("records")}
+
+
+@app.get("/api/dispatch")
+def dispatch() -> dict:
+    """Recommended battery schedule; operator approval required."""
+    return {"approval_required": True, **platform_state()["dispatch"]}
+
+
 @app.get("/api/anomalies")
-def anomalies(limit: int = 50) -> dict:
+def anomalies(limit: int = Query(50, ge=1, le=500)) -> dict:
     state = platform_state()
     return {"count": int(len(state["anomalies"])),
             "anomalies": anomalies_to_records(state["anomalies"], limit=limit)}
@@ -96,56 +129,27 @@ def alerts() -> dict:
     return {"alerts": platform_state()["alerts"]}
 
 
-DASHBOARD_HTML = """<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<title>Renewable Grid AIOps Dashboard</title>
-<style>
- body{font-family:system-ui,Arial,sans-serif;background:#f4ebdd;color:#292722;
-      margin:0;padding:24px}
- h1{color:#493629} .cards{display:flex;flex-wrap:wrap;gap:14px}
- .card{background:#fff;border:1px solid #c19a6b;border-radius:14px;
-       padding:16px 20px;min-width:170px;box-shadow:0 2px 8px #0001}
- .card b{font-size:26px;display:block;color:#493629}
- table{border-collapse:collapse;background:#fff;margin-top:10px}
- td,th{border:1px solid #ddd;padding:6px 12px;text-align:right}
- th{background:#73785b;color:#fff}
- .alert{border-left:6px solid #c19a6b;background:#fff;padding:10px 14px;
-        margin:8px 0;border-radius:8px}
- .critical{border-color:#b3261e}.warning{border-color:#e6a100}
- small{color:#666}
-</style></head><body>
-<h1>Intelligent Renewable Energy Grid &mdash; AIOps Dashboard</h1>
-<p><small>Functional demonstration on a SYNTHETIC dataset (not a live grid).
-API docs at <a href="/docs">/docs</a>.</small></p>
-<div class="cards" id="cards">Loading&hellip;</div>
-<h2>Active alerts</h2><div id="alerts"></div>
-<h2>Next 24 hours &mdash; net-load forecast (kW)</h2>
-<table id="forecast"><tr><th>Time</th><th>Net load</th><th>Solar</th>
-<th>Wind</th><th>Implied load</th></tr></table>
-<script>
-async function load(){
- const s = await (await fetch('/api/summary')).json();
- const L = s.latest, M = s.model_metrics;
- const card = (label,value,unit)=>`<div class="card">${label}<b>${value} ${unit}</b></div>`;
- document.getElementById('cards').innerHTML =
-   card('Solar',L.solar_kw,'kW')+card('Wind',L.wind_kw,'kW')+
-   card('Load',L.load_kw,'kW')+card('Net load',L.net_load_kw,'kW')+
-   card('Renewable share',L.renewable_share_pct,'%')+
-   card('Battery SoC',L.battery_soc_pct,'%')+
-   card('Voltage',L.voltage_v,'V')+card('Frequency',L.frequency_hz,'Hz')+
-   card('Forecast MAE',M.mae_kw,'kW')+card('Forecast R\\u00b2',M.r2,'')+
-   card('Anomalies',s.anomaly_count,'');
- document.getElementById('alerts').innerHTML = s.active_alerts.map(a=>
-   `<div class="alert ${a.level}"><b>${a.level.toUpperCase()}</b> &mdash;
-    ${a.message}<br><small>${a.recommendation}</small></div>`).join('');
- const f = await (await fetch('/api/forecast')).json();
- document.getElementById('forecast').innerHTML += f.forecast.map(r=>
-   `<tr><td>${r.timestamp.replace('T',' ')}</td>
-    <td>${r.predicted_net_load_kw}</td><td>${r.assumed_solar_kw}</td>
-    <td>${r.assumed_wind_kw}</td><td>${r.implied_load_kw}</td></tr>`).join('');
-}
-load();
-</script></body></html>"""
+@app.get("/api/insights")
+def insights() -> dict:
+    """Baseline comparison + data quality: is the model worth trusting?"""
+    state = platform_state()
+    return {
+        "model_metrics": state["result"].metrics,
+        "baselines": state["baselines"],
+        "data_quality": state["data_quality"],
+        "note": "Baselines are naive net-load predictors (same hour "
+                "yesterday / last week). The ML model should beat both "
+                "on MAE/RMSE before its forecast is trusted.",
+    }
+
+
+@app.get("/api/incidents")
+def incident_list() -> dict:
+    records = platform_state()["incidents"]
+    return {"count": len(records), "incidents": records}
+
+
+DASHBOARD_HTML = (Path(__file__).parent / "dashboard.html").read_text(encoding="utf-8")
 
 
 @app.get("/", response_class=HTMLResponse)

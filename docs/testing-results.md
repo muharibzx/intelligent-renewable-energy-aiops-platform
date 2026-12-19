@@ -7,7 +7,7 @@ Run date: **18 December 2026** · Python 3.12 · seed 42 · synthetic dataset.
 Command: `python -m pytest tests/ -v`
 
 ```text
-15 passed, 1 warning in 8.71s
+33 passed, 1 warning
 ```
 
 Coverage by file:
@@ -18,22 +18,31 @@ Coverage by file:
 - `tests/test_forecast_anomaly_alerts.py` (4 tests) — model metrics sanity
   (R² > 0.5, RMSE ≥ MAE), 24-hour forecast shape/ordering, injected
   over-voltage and frequency-dip faults detected, alert structure/levels.
-- `tests/test_api.py` (5 tests) — `/api/health`, dashboard HTML,
-  `/api/summary`, `/api/forecast`, `/api/anomalies`, `/api/alerts`
-  via FastAPI `TestClient`.
+- `tests/test_api.py` (11 tests) — `/api/health`, dashboard HTML,
+  `/api/summary`, `/api/forecast`, `/api/anomalies`, `/api/alerts`,
+  `/api/history` (incl. range validation), `/api/dispatch`,
+  `/api/insights`, `/api/incidents` via FastAPI `TestClient`.
+- `tests/test_insights.py` (3 tests) — persistence/seasonal baseline
+  maths on known lags, missing/duplicate data-quality counting,
+  alert-to-incident conversion (severity, evidence, approval flag).
+- `tests/test_battery_charts.py` (9 tests) — peak shaving, SoC-window and
+  power-limit compliance, schedule consistency, empty/flat forecasts,
+  invalid battery specs, SVG line/bar chart generation.
 
 ## End-to-end demo run
 
 Command: `python -m src.main`
 
 ```text
-[1/5] Synthetic data generated -> data/sample_grid_data.csv
-[2/5] Pipeline processed 695 hourly rows (2026-11-02 00:00:00 to 2026-11-30 23:00:00)
-[3/5] Forecast model trained: MAE 25.92 kW, RMSE 42.744 kW, R2 0.8507 (train 556 / test 139 rows)
-[4/5] 24h forecast: peak net load 386 kW at 2026-12-01T19:00:00
-[5/5] Anomalies detected: 17; active alerts: 2
+[1/6] Using existing data -> data/sample_grid_data.csv
+[2/6] Pipeline processed 695 hourly rows (2026-11-02 00:00:00 to 2026-11-30 23:00:00)
+[3/6] Forecast model trained: MAE 25.92 kW, RMSE 42.744 kW, R2 0.8507 (train 556 / test 139 rows)
+[4/6] 24h forecast: peak net load 386 kW at 2026-12-01T19:00:00
+[5/6] Anomalies detected: 17; active alerts: 2
       [INFORMATIONAL] Renewables are supplying only 13.1% of load.
       [CRITICAL] 17 anomalous readings detected (3 critical).
+[6/6] Battery dispatch: peak 386 -> 298 kW (-22.72%), charged 309 kWh, discharged 320 kWh
+      Charts written -> docs/assets (3 SVG files)
 Demo results written -> outputs/demo_results.json
 ```
 
@@ -60,6 +69,37 @@ outliers at warning severity. Full list in `outputs/demo_results.json`.
 ```bash
 pip install -r requirements.txt
 python -m src.main          # demo + metrics + outputs/demo_results.json
-python -m pytest tests/ -v  # 15 tests
+python -m pytest tests/ -v  # 33 tests
 uvicorn src.app:app         # dashboard at http://127.0.0.1:8000/
 ```
+
+## Battery dispatch evidence
+
+500 kWh / 150 kW demo battery, SoC window 20–90%, efficiency 92%.
+Policy: charge when forecast net load is below the horizon median,
+discharge when it is above the 75th percentile (reserving energy for
+the true evening peak). Result on the 24-hour forecast: peak grid net
+load **386 kW → 298 kW (−22.7%)**, 309 kWh charged, 320 kWh
+discharged. Charts: `docs/assets/forecast-dispatch.svg` and
+`docs/assets/battery-schedule.svg`. The schedule is a recommendation;
+operator approval is required before dispatch.
+
+## Baseline & data-quality evidence (`GET /api/insights`)
+
+| Predictor | MAE (kW) | RMSE (kW) |
+|---|---|---|
+| ML model (Random Forest) | 25.92 | 42.74 |
+| Persistence (same hour yesterday) | 43.92 | 57.10 |
+| Seasonal naive (same hour last week) | 51.69 | 68.38 |
+
+The ML forecast beats both naive baselines. Data quality on the
+processed frame: 695 rows, 0 missing cells, 0 duplicate timestamps,
+100% complete. Active alerts are exposed as incident records
+(`GET /api/incidents`): INC-001 informational (low renewable share),
+INC-002 critical (17 anomalies, 3 critical; operator approval required).
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs the full pytest suite and an
+end-to-end demo smoke test on Python 3.11 and 3.12 for every push and
+pull request to `main`.

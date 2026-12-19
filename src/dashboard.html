@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renewable Grid AIOps Dashboard</title>
+<style>
+ :root{--cream:#F4EBDD;--camel:#C19A6B;--mocha:#493629;--olive:#73785B;
+       --charcoal:#292722;--red:#B3261E;--amber:#E6A100;--card:#FFFDF8}
+ *{box-sizing:border-box}
+ body{font-family:system-ui,-apple-system,Arial,sans-serif;
+      background:linear-gradient(160deg,var(--cream),#EADFC8);
+      color:var(--charcoal);margin:0;padding:0 20px 40px}
+ header{background:var(--mocha);color:var(--cream);margin:0 -20px 22px;
+        padding:26px 28px;border-bottom:5px solid var(--camel)}
+ header h1{margin:0 0 6px;font-size:clamp(20px,3.4vw,30px)}
+ header p{margin:0;opacity:.88;font-size:14px}
+ header a{color:#F0D9AE}
+ .badge{display:inline-block;background:var(--camel);color:#fff;
+        border-radius:999px;padding:2px 12px;font-size:12px;font-weight:700;
+        letter-spacing:.4px;margin-left:8px;vertical-align:middle}
+ main{max-width:1180px;margin:0 auto}
+ h2{color:var(--mocha);margin:28px 0 10px;font-size:19px}
+ .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));
+        gap:14px}
+ .card{background:var(--card);border:1px solid var(--camel);
+       border-top:4px solid var(--olive);border-radius:14px;
+       padding:14px 16px;box-shadow:0 2px 10px rgba(73,54,41,.1)}
+ .card span{font-size:12px;text-transform:uppercase;letter-spacing:.6px;
+            color:#7A6A55}
+ .card b{font-size:25px;display:block;color:var(--mocha);margin-top:3px}
+ .card small{color:#8A7B66}
+ .panel{background:var(--card);border:1px solid #DCC9A8;border-radius:14px;
+        padding:16px;box-shadow:0 2px 10px rgba(73,54,41,.08);
+        overflow-x:auto}
+ .alert{border-left:6px solid var(--camel);background:var(--card);
+        padding:11px 15px;margin:8px 0;border-radius:8px;
+        box-shadow:0 1px 5px rgba(73,54,41,.07)}
+ .critical{border-color:var(--red)} .warning{border-color:var(--amber)}
+ .alert small{color:#6B5D4A}
+ table{border-collapse:collapse;width:100%;font-size:14px}
+ td,th{border-bottom:1px solid #E7DAC2;padding:6px 10px;text-align:right}
+ th{background:var(--olive);color:#fff}
+ td:first-child,th:first-child{text-align:left}
+ .charge{color:var(--olive);font-weight:700}
+ .discharge{color:var(--red);font-weight:700}
+ .hold{color:#999}
+ footer{max-width:1180px;margin:30px auto 0;color:#7A6A55;font-size:13px}
+ svg{max-width:100%;height:auto;display:block}
+</style></head><body>
+<header>
+ <h1>Intelligent Renewable Energy Grid &mdash; AIOps Dashboard
+ <span class="badge">SYNTHETIC DATA</span></h1>
+ <p>Forecasting &middot; anomaly detection &middot; intelligent alerts
+ &middot; battery dispatch optimisation. Functional demonstration, not a
+ live grid. API docs at <a href="/docs">/docs</a>.</p>
+</header>
+<main>
+ <div class="cards" id="cards">Loading&hellip;</div>
+
+ <h2>Telemetry &mdash; last 7 days</h2>
+ <div class="panel" id="history-chart">Loading chart&hellip;</div>
+
+ <h2>Active alerts</h2><div id="alerts"></div>
+
+ <h2>Model baselines, data quality &amp; incidents</h2>
+ <div class="panel" id="insights">Loading insights&hellip;</div>
+ <div id="incidents"></div>
+
+ <h2>Next 24 hours &mdash; forecast vs battery dispatch</h2>
+ <div class="panel" id="forecast-chart">Loading chart&hellip;</div>
+ <p id="dispatch-summary"></p>
+ <div class="panel"><table id="dispatch">
+  <tr><th>Time</th><th>Forecast net load</th><th>Battery kW</th>
+  <th>Action</th><th>Grid net load</th><th>SoC %</th></tr>
+ </table></div>
+</main>
+<footer>Prepared by Muhammad Ibrahim &mdash; EduQual Level 6, Diploma in
+Artificial Intelligence Operations. Recommendations require operator
+approval before dispatch.</footer>
+<script>
+function lineChart(series, colours, height){
+  const W=1120,H=height||300,L=58,R=14,T=16,B=30;
+  const vals=series.flatMap(s=>s.values);
+  let lo=Math.min(...vals),hi=Math.max(...vals);
+  const pad=(hi-lo||1)*0.08; lo-=pad; hi+=pad;
+  const n=Math.max(...series.map(s=>s.values.length));
+  const X=i=>L+(W-L-R)*i/Math.max(n-1,1);
+  const Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  let out='<svg viewBox="0 0 '+W+' '+H+'" role="img">';
+  for(let g=0;g<5;g++){const v=lo+(hi-lo)*g/4,y=Y(v);
+    out+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y
+      +'" stroke="#E3D3B4"/><text x="'+(L-7)+'" y="'+(y+4)
+      +'" font-size="11" text-anchor="end" fill="#7A6A55">'
+      +v.toFixed(0)+'</text>';}
+  series.forEach((s,idx)=>{
+    const pts=s.values.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1))
+                      .join(' ');
+    out+='<polyline points="'+pts+'" fill="none" stroke="'+colours[idx]
+      +'" stroke-width="2.2" stroke-linejoin="round"/>';});
+  let lx=L;
+  series.forEach((s,idx)=>{
+    out+='<rect x="'+lx+'" y="'+(H-18)+'" width="14" height="4" fill="'
+      +colours[idx]+'"/><text x="'+(lx+19)+'" y="'+(H-13)
+      +'" font-size="12" fill="#493629">'+s.name+'</text>';
+    lx+=30+s.name.length*7.4+34;});
+  return out+'</svg>';
+}
+async function load(){
+  const s=await (await fetch('/api/summary')).json();
+  const L=s.latest,M=s.model_metrics,D=s.dispatch_metrics;
+  const card=(label,value,unit,sub)=>'<div class="card"><span>'+label
+    +'</span><b>'+value+' '+unit+'</b><small>'+(sub||'')+'</small></div>';
+  document.getElementById('cards').innerHTML=
+    card('Solar',L.solar_kw,'kW')+card('Wind',L.wind_kw,'kW')
+    +card('Load',L.load_kw,'kW')
+    +card('Net load',L.net_load_kw,'kW','load - solar - wind')
+    +card('Renewable share',L.renewable_share_pct,'%')
+    +card('Battery SoC',L.battery_soc_pct,'%')
+    +card('Voltage',L.voltage_v,'V','limits 380-420')
+    +card('Frequency',L.frequency_hz,'Hz','limits 49.5-50.5')
+    +card('Forecast MAE',M.mae_kw,'kW','R² '+M.r2)
+    +card('Anomalies',s.anomaly_count,'','flagged readings')
+    +card('Peak shaved',D.peak_reduction_kw,'kW',
+      D.peak_before_kw+' → '+D.peak_after_kw+' kW');
+  document.getElementById('alerts').innerHTML=s.active_alerts.length
+    ? s.active_alerts.map(a=>'<div class="alert '+a.level+'"><b>'
+      +a.level.toUpperCase()+'</b> &mdash; '+a.message+'<br><small>'
+      +a.recommendation+'</small></div>').join('')
+    : '<div class="alert">No active alerts.</div>';
+  const ins=await (await fetch('/api/insights')).json();
+  const B=ins.baselines,Q=ins.data_quality;
+  document.getElementById('insights').innerHTML=
+    '<table><tr><th>Predictor</th><th>MAE kW</th><th>RMSE kW</th></tr>'
+    +'<tr><td>ML model (Random Forest)</td><td>'+M.mae_kw+'</td><td>'
+    +M.rmse_kw+'</td></tr>'
+    +'<tr><td>Persistence (same hour yesterday)</td><td>'
+    +B.persistence_24h.mae_kw+'</td><td>'+B.persistence_24h.rmse_kw
+    +'</td></tr>'
+    +'<tr><td>Seasonal naive (same hour last week)</td><td>'
+    +B.seasonal_naive_168h.mae_kw+'</td><td>'
+    +B.seasonal_naive_168h.rmse_kw+'</td></tr></table>'
+    +'<p>Data quality: '+Q.rows+' rows, '+Q.missing_cells
+    +' missing cells, '+Q.duplicate_timestamps
+    +' duplicate timestamps, '+Q.completeness_percent+'% complete.</p>';
+  const inc=await (await fetch('/api/incidents')).json();
+  document.getElementById('incidents').innerHTML=inc.incidents.length
+    ? inc.incidents.map(i=>'<div class="alert '+i.severity+'"><b>'
+      +i.incident_id+' &middot; '+i.severity.toUpperCase()+'</b> &mdash; '
+      +i.title+'<br><small>'+i.recommended_action+' Status: '
+      +i.status+'.</small></div>').join('')
+    : '<div class="alert">No open incidents.</div>';
+  const h=await (await fetch('/api/history?hours=168')).json();
+  const col=k=>h.records.map(r=>r[k]);
+  document.getElementById('history-chart').innerHTML=lineChart([
+    {name:'Load',values:col('load_kw')},
+    {name:'Solar',values:col('solar_kw')},
+    {name:'Wind',values:col('wind_kw')},
+    {name:'Net load',values:col('net_load_kw')}],
+    ['#493629','#E6A100','#3E6B8C','#B3261E']);
+  const d=await (await fetch('/api/dispatch')).json();
+  document.getElementById('forecast-chart').innerHTML=lineChart([
+    {name:'Forecast net load',
+     values:d.schedule.map(r=>r.forecast_net_load_kw)},
+    {name:'After battery dispatch',
+     values:d.schedule.map(r=>r.grid_net_load_kw)}],
+    ['#B3261E','#73785B'],280);
+  document.getElementById('dispatch-summary').textContent=
+    'Battery '+D.battery_capacity_kwh+' kWh / '+D.battery_max_power_kw
+    +' kW: peak '+D.peak_before_kw+' → '+D.peak_after_kw+' kW (-'
+    +D.peak_reduction_pct+'%), charged '+D.energy_charged_kwh
+    +' kWh, discharged '+D.energy_discharged_kwh
+    +' kWh. Operator approval required before dispatch.';
+  document.getElementById('dispatch').innerHTML+=d.schedule.map(r=>
+    '<tr><td>'+r.timestamp.replace('T',' ')+'</td><td>'
+    +r.forecast_net_load_kw+'</td><td>'+r.battery_kw
+    +'</td><td class="'+r.action+'">'+r.action+'</td><td>'
+    +r.grid_net_load_kw+'</td><td>'+r.soc_pct+'</td></tr>').join('');
+}
+load();
+</script></body></html>

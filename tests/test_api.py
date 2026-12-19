@@ -38,3 +38,53 @@ def test_anomalies_and_alerts_endpoints():
     alerts = client.get("/api/alerts").json()["alerts"]
     assert alerts and alerts[0]["level"] in {
         "informational", "warning", "critical"}
+
+
+def test_history_endpoint():
+    data = client.get("/api/history?hours=48").json()
+    assert data["hours"] == 48
+    assert len(data["records"]) == 48
+    assert "net_load_kw" in data["records"][0]
+
+
+def test_history_rejects_out_of_range():
+    assert client.get("/api/history?hours=0").status_code == 422
+    assert client.get("/api/history?hours=9999").status_code == 422
+
+
+def test_dispatch_endpoint():
+    data = client.get("/api/dispatch").json()
+    assert data["approval_required"] is True
+    assert len(data["schedule"]) == 24
+    metrics = data["metrics"]
+    assert metrics["peak_after_kw"] <= metrics["peak_before_kw"]
+    for row in data["schedule"]:
+        assert row["action"] in {"charge", "discharge", "hold"}
+        assert 20 - 0.01 <= row["soc_pct"] <= 90 + 0.01
+
+
+def test_dashboard_has_charts_and_dispatch():
+    html = client.get("/").text
+    assert "battery dispatch" in html.lower()
+    assert "/api/history" in html and "/api/dispatch" in html
+    assert "/api/insights" in html and "/api/incidents" in html
+
+
+def test_insights_endpoint_compares_model_to_baselines():
+    data = client.get("/api/insights").json()
+    assert data["model_metrics"]["mae_kw"] > 0
+    assert data["baselines"]["persistence_24h"]["mae_kw"] > 0
+    assert data["baselines"]["seasonal_naive_168h"]["rows_compared"] > 0
+    assert data["data_quality"]["completeness_percent"] == 100
+    assert data["data_quality"]["duplicate_timestamps"] == 0
+
+
+def test_incidents_endpoint_and_summary_fields():
+    data = client.get("/api/incidents").json()
+    assert data["count"] == len(data["incidents"]) > 0
+    first = data["incidents"][0]
+    assert first["incident_id"] == "INC-001"
+    assert first["status"] == "open"
+    summary = client.get("/api/summary").json()
+    assert summary["open_incidents"] == data["incidents"]
+    assert "persistence_24h" in summary["baselines"]

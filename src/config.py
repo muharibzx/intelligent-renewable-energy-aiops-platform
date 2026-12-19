@@ -24,6 +24,12 @@ class Settings:
     voltage_max_v: float = 420.0
     frequency_min_hz: float = 49.5
     frequency_max_hz: float = 50.5
+    # Battery dispatch optimisation (illustrative demo battery)
+    battery_capacity_kwh: float = float(
+        os.getenv("AIOPS_BATTERY_CAPACITY_KWH", "500"))
+    battery_max_power_kw: float = float(
+        os.getenv("AIOPS_BATTERY_MAX_POWER_KW", "150"))
+    charts_dir: Path = BASE_DIR / "docs" / "assets"
 
 
 settings = Settings()

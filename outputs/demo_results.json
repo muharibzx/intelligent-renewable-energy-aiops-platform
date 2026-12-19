@@ -443,5 +443,266 @@
       },
       "recommendation": "Review the anomaly list with supporting evidence before acting."
     }
-  ]
+  ],
+  "baselines": {
+    "persistence_24h": {
+      "mae_kw": 43.916,
+      "rmse_kw": 57.097,
+      "rows_compared": 671
+    },
+    "seasonal_naive_168h": {
+      "mae_kw": 51.686,
+      "rmse_kw": 68.384,
+      "rows_compared": 527
+    }
+  },
+  "data_quality": {
+    "rows": 695,
+    "columns": 25,
+    "missing_cells": 0,
+    "duplicate_timestamps": 0,
+    "completeness_percent": 100.0
+  },
+  "incidents": [
+    {
+      "incident_id": "INC-001",
+      "severity": "informational",
+      "type": "low_renewable_share",
+      "title": "Renewables are supplying only 13.1% of load.",
+      "evidence": {
+        "renewable_share_pct": 13.12
+      },
+      "recommended_action": "Expect higher net load; verify storage availability.",
+      "status": "open",
+      "operator_approval_required": false
+    },
+    {
+      "incident_id": "INC-002",
+      "severity": "critical",
+      "type": "anomalies_detected",
+      "title": "17 anomalous readings detected (3 critical).",
+      "evidence": {
+        "anomaly_count": 17,
+        "critical_count": 3
+      },
+      "recommended_action": "Review the anomaly list with supporting evidence before acting.",
+      "status": "open",
+      "operator_approval_required": true
+    }
+  ],
+  "battery_dispatch": {
+    "schedule": [
+      {
+        "timestamp": "2026-12-01T00:00:00",
+        "forecast_net_load_kw": 245.07,
+        "action": "charge",
+        "battery_kw": 19.32,
+        "grid_net_load_kw": 264.39,
+        "soc_pct": 36.69
+      },
+      {
+        "timestamp": "2026-12-01T01:00:00",
+        "forecast_net_load_kw": 237.46,
+        "action": "charge",
+        "battery_kw": 26.93,
+        "grid_net_load_kw": 264.39,
+        "soc_pct": 41.64
+      },
+      {
+        "timestamp": "2026-12-01T02:00:00",
+        "forecast_net_load_kw": 261.66,
+        "action": "charge",
+        "battery_kw": 2.73,
+        "grid_net_load_kw": 264.39,
+        "soc_pct": 42.15
+      },
+      {
+        "timestamp": "2026-12-01T03:00:00",
+        "forecast_net_load_kw": 238.0,
+        "action": "charge",
+        "battery_kw": 26.39,
+        "grid_net_load_kw": 264.39,
+        "soc_pct": 47.0
+      },
+      {
+        "timestamp": "2026-12-01T04:00:00",
+        "forecast_net_load_kw": 280.6,
+        "action": "hold",
+        "battery_kw": 0.0,
+        "grid_net_load_kw": 280.6,
+        "soc_pct": 47.0
+      },
+      {
+        "timestamp": "2026-12-01T05:00:00",
+        "forecast_net_load_kw": 297.81,
+        "action": "hold",
+        "battery_kw": 0.0,
+        "grid_net_load_kw": 297.81,
+        "soc_pct": 47.0
+      },
+      {
+        "timestamp": "2026-12-01T06:00:00",
+        "forecast_net_load_kw": 201.28,
+        "action": "charge",
+        "battery_kw": 63.11,
+        "grid_net_load_kw": 264.39,
+        "soc_pct": 58.61
+      },
+      {
+        "timestamp": "2026-12-01T07:00:00",
+        "forecast_net_load_kw": 267.13,
+        "action": "hold",
+        "battery_kw": 0.0,
+        "grid_net_load_kw": 267.13,
+        "soc_pct": 58.61
+      },
+      {
+        "timestamp": "2026-12-01T08:00:00",
+        "forecast_net_load_kw": 292.66,
+        "action": "hold",
+        "battery_kw": 0.0,
+        "grid_net_load_kw": 292.66,
+        "soc_pct": 58.61
+      },
+      {
+        "timestamp": "2026-12-01T09:00:00",
+        "forecast_net_load_kw": 268.91,
+        "action": "hold",
+        "battery_kw": 0.0,
+        "grid_net_load_kw": 268.91,
+        "soc_pct": 58.61
+      },
+      {
+        "timestamp": "2026-12-01T10:00:00",
+        "forecast_net_load_kw": 231.44,
+        "action": "charge",
+        "battery_kw": 32.95,
+        "grid_net_load_kw": 264.39,
+        "soc_pct": 64.68
+      },
+      {
+        "timestamp": "2026-12-01T11:00:00",
+        "forecast_net_load_kw": 195.39,
+        "action": "charge",
+        "battery_kw": 69.0,
+        "grid_net_load_kw": 264.39,
+        "soc_pct": 77.38
+      },
+      {
+        "timestamp": "2026-12-01T12:00:00",
+        "forecast_net_load_kw": 189.06,
+        "action": "charge",
+        "battery_kw": 68.61,
+        "grid_net_load_kw": 257.67,
+        "soc_pct": 90.0
+      },
+      {
+        "timestamp": "2026-12-01T13:00:00",
+        "forecast_net_load_kw": 190.77,
+        "action": "hold",
+        "battery_kw": 0.0,
+        "grid_net_load_kw": 190.77,
+        "soc_pct": 90.0
+      },
+      {
+        "timestamp": "2026-12-01T14:00:00",
+        "forecast_net_load_kw": 175.35,
+        "action": "hold",
+        "battery_kw": 0.0,
+        "grid_net_load_kw": 175.35,
+        "soc_pct": 90.0
+      },
+      {
+        "timestamp": "2026-12-01T15:00:00",
+        "forecast_net_load_kw": 202.97,
+        "action": "hold",
+        "battery_kw": 0.0,
+        "grid_net_load_kw": 202.97,
+        "soc_pct": 90.0
+      },
+      {
+        "timestamp": "2026-12-01T16:00:00",
+        "forecast_net_load_kw": 249.23,
+        "action": "hold",
+        "battery_kw": 0.0,
+        "grid_net_load_kw": 249.23,
+        "soc_pct": 90.0
+      },
+      {
+        "timestamp": "2026-12-01T17:00:00",
+        "forecast_net_load_kw": 291.96,
+        "action": "hold",
+        "battery_kw": 0.0,
+        "grid_net_load_kw": 291.96,
+        "soc_pct": 90.0
+      },
+      {
+        "timestamp": "2026-12-01T18:00:00",
+        "forecast_net_load_kw": 357.31,
+        "action": "discharge",
+        "battery_kw": -59.36,
+        "grid_net_load_kw": 297.95,
+        "soc_pct": 78.13
+      },
+      {
+        "timestamp": "2026-12-01T19:00:00",
+        "forecast_net_load_kw": 385.56,
+        "action": "discharge",
+        "battery_kw": -87.61,
+        "grid_net_load_kw": 297.95,
+        "soc_pct": 60.61
+      },
+      {
+        "timestamp": "2026-12-01T20:00:00",
+        "forecast_net_load_kw": 377.18,
+        "action": "discharge",
+        "battery_kw": -79.23,
+        "grid_net_load_kw": 297.95,
+        "soc_pct": 44.76
+      },
+      {
+        "timestamp": "2026-12-01T21:00:00",
+        "forecast_net_load_kw": 374.31,
+        "action": "discharge",
+        "battery_kw": -76.36,
+        "grid_net_load_kw": 297.95,
+        "soc_pct": 29.49
+      },
+      {
+        "timestamp": "2026-12-01T22:00:00",
+        "forecast_net_load_kw": 298.37,
+        "action": "discharge",
+        "battery_kw": -0.42,
+        "grid_net_load_kw": 297.95,
+        "soc_pct": 29.4
+      },
+      {
+        "timestamp": "2026-12-01T23:00:00",
+        "forecast_net_load_kw": 314.54,
+        "action": "discharge",
+        "battery_kw": -16.59,
+        "grid_net_load_kw": 297.95,
+        "soc_pct": 26.09
+      }
+    ],
+    "metrics": {
+      "battery_capacity_kwh": 500.0,
+      "battery_max_power_kw": 150.0,
+      "soc_window_pct": [
+        20.0,
+        90.0
+      ],
+      "initial_soc_pct": 33.13,
+      "final_soc_pct": 26.09,
+      "peak_before_kw": 385.56,
+      "peak_after_kw": 297.95,
+      "peak_reduction_kw": 87.61,
+      "peak_reduction_pct": 22.72,
+      "valley_before_kw": 175.35,
+      "valley_after_kw": 175.35,
+      "energy_charged_kwh": 309.08,
+      "energy_discharged_kwh": 319.57,
+      "policy": "charge below median, discharge above 75th percentile (peak reserve), clipped by power, SoC window and efficiency; operator approval required before dispatch"
+    }
+  }
 }

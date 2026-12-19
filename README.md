@@ -1,5 +1,11 @@
 # Intelligent Renewable Energy Grid Integration AIOps Platform
 
+[![CI](https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-dashboard%20%2B%20API-009688)
+![Tests](https://img.shields.io/badge/tests-33%20passed-brightgreen)
+![Data](https://img.shields.io/badge/data-synthetic%20(demo)-orange)
+
 **Prepared by: Muhammad Ibrahim** — EduQual Level 6, Diploma in Artificial
 Intelligence Operations.
 
@@ -23,27 +29,29 @@ operator alerts, served through a dashboard and JSON API.
 | Data acquisition & processing pipeline | `src/pipeline.py` — CSV load, validation, de-duplication, missing-value repair, feature engineering, chronological split |
 | AI forecasting & predictive analytics | `src/forecast.py` — scikit-learn Random Forest net-load forecast, MAE/RMSE/R², 24-hour recursive forecast |
 | Anomaly detection & intelligent alerts | `src/anomaly.py` — Isolation Forest + voltage/frequency engineering-limit rules; `src/alerts.py` — informational/warning/critical alerts with evidence and recommendations |
-| Monitoring dashboard & API | `src/app.py` — FastAPI dashboard at `/`, JSON API, OpenAPI docs at `/docs` |
+| Battery dispatch optimisation | `src/battery.py` — charge below median net load, discharge above the 75th percentile (peak reserve), clipped by power/SoC/efficiency; operator approval required |
+| Monitoring dashboard & API | `src/app.py` + `src/dashboard.html` — FastAPI dashboard with live SVG charts at `/`, JSON API, OpenAPI docs at `/docs` |
+| Model evidence & incidents | `src/insights.py` — naive persistence/seasonal baselines the ML model must beat, data-quality checks, and alerts converted into trackable incident records (INC-001…) |
+| Evidence charts | `src/charts.py` — dependency-free SVG charts in `docs/assets/` |
 | SysOps / deployment | `Dockerfile`, `docker-compose.yml`, `.env.example`, health check |
-| Testing & evidence | `tests/` (15 pytest tests), `models/metrics.json`, `outputs/demo_results.json`, `docs/testing-results.md` |
+| Testing & evidence | `tests/` (33 pytest tests), `models/metrics.json`, `outputs/demo_results.json`, `docs/testing-results.md` |
 
 **Net load** is the forecast target: `Net Load = Load − Solar − Wind`, the
 demand that batteries/dispatchable generation must cover.
 
 ## Architecture
 
-```text
-Solar / Wind / Load / Battery / Weather telemetry (synthetic CSV)
-        │
-        ▼
-Data pipeline ── clean, validate, repair, feature engineering (lags, rolling)
-        │
-        ├──► Forecast model (Random Forest) ──► 24h net-load forecast
-        ├──► Anomaly detection (Isolation Forest + limit rules)
-        └──► Alert engine (shortfall, low renewable share, battery, limits)
-        │
-        ▼
-FastAPI dashboard + JSON API  ──►  operator reviews & approves actions
+```mermaid
+flowchart TD
+    A[Solar / Wind / Load / Battery / Weather telemetry<br/>synthetic CSV] --> B[Data pipeline<br/>clean, validate, repair, feature engineering]
+    B --> C[Forecast model<br/>Random Forest, 24h net-load forecast]
+    B --> D[Anomaly detection<br/>Isolation Forest + engineering-limit rules]
+    C --> E[Battery dispatch optimisation<br/>peak shaving / valley filling]
+    C --> F[Alert engine<br/>informational / warning / critical]
+    D --> F
+    E --> G[FastAPI dashboard + JSON API]
+    F --> G
+    G --> H[Operator reviews &amp; approves actions]
 ```
 
 See [`docs/architecture.md`](docs/architecture.md) for the layer-by-layer
@@ -65,6 +73,10 @@ src/
   forecast.py              Random Forest training, metrics, 24h forecast
   anomaly.py               Isolation Forest + engineering-limit rules
   alerts.py                intelligent alert rules
+  battery.py               battery dispatch optimisation (peak shaving)
+  charts.py                dependency-free SVG evidence charts
+  insights.py            baselines, data quality, incident records
+  dashboard.html           operator dashboard UI (charts, alerts, dispatch)
   app.py                   FastAPI dashboard + API
   main.py                  end-to-end demo run (CLI)
 data/sample_grid_data.csv  generated sample dataset (30 days, hourly)
@@ -72,6 +84,10 @@ models/metrics.json        trained-model metrics & feature importance
 tests/                     pytest suite (pipeline, ML, alerts, API)
 docs/architecture.md       architecture & standards documentation
 docs/testing-results.md    test evidence and demo run log
+docs/assets/*.svg          generated evidence charts (telemetry, forecast,
+                           battery schedule)
+docs/index.html            static dashboard snapshot for GitHub Pages
+.github/workflows/ci.yml   CI: pytest + demo smoke test (Python 3.11/3.12)
 outputs/demo_results.json  full demo output (forecast, anomalies, alerts)
 ```
 
@@ -114,6 +130,10 @@ Open <http://127.0.0.1:8000/> for the dashboard and
 | `GET /api/forecast` | Next-24-hour net-load forecast |
 | `GET /api/anomalies` | Flagged readings with reasons/severity |
 | `GET /api/alerts` | Active intelligent alerts |
+| `GET /api/history?hours=168` | Recent telemetry for charts |
+| `GET /api/dispatch` | Recommended battery schedule (approval required) |
+| `GET /api/insights` | ML metrics vs naive baselines + data-quality checks |
+| `GET /api/incidents` | Active alerts as trackable incident records |
 
 ### 3. Docker
 
@@ -132,10 +152,33 @@ python -m pytest tests/ -v
 
 - Rows processed: **695** hourly records (30 days, after lag warm-up)
 - Forecast model: **MAE 25.92 kW, RMSE 42.74 kW, R² 0.851**
-  (chronological hold-out: 556 train / 139 test rows)
+  (chronological hold-out: 556 train / 139 test rows) — beats the naive
+  baselines: persistence-24h MAE 43.92 kW, seasonal-naive-168h MAE
+  51.69 kW (`GET /api/insights`); data quality 695 rows, 0 missing
+  cells, 0 duplicate timestamps, 100% complete
 - Anomalies detected: **17** (3 critical — the injected over-voltage and
   frequency-dip faults are caught by the engineering-limit rules)
-- Tests: **15 passed**
+- Battery dispatch (500 kWh / 150 kW demo battery): forecast peak
+  **386 kW → 298 kW (−22.7%)**, 309 kWh charged / 320 kWh discharged,
+  SoC kept inside the 20–90% window
+- Tests: **33 passed** (CI runs them plus a demo smoke test on every push)
+
+## Live dashboard snapshot
+
+GitHub Pages snapshot (static, synthetic data):
+<https://muharibzx.github.io/intelligent-renewable-energy-aiops-platform/>
+
+The interactive FastAPI dashboard runs locally with the command above.
+
+## Screenshots / evidence charts
+
+Generated by `python -m src.main` into `docs/assets/`:
+
+![Grid telemetry, last 7 days](docs/assets/telemetry-history.svg)
+
+![Next 24h forecast vs battery dispatch](docs/assets/forecast-dispatch.svg)
+
+![Battery charge/discharge schedule](docs/assets/battery-schedule.svg)
 
 Full evidence: [`docs/testing-results.md`](docs/testing-results.md) and
 [`models/metrics.json`](models/metrics.json).
@@ -143,8 +186,9 @@ Full evidence: [`docs/testing-results.md`](docs/testing-results.md) and
 ## Configuration
 
 Copy `.env.example` to `.env` to override the random seed, forecast horizon
-and alert thresholds (`AIOPS_NET_LOAD_ALERT_KW`,
-`AIOPS_LOW_RENEWABLE_SHARE_PCT`, `AIOPS_BATTERY_LOW_SOC_PCT`).
+alert thresholds and battery size (`AIOPS_NET_LOAD_ALERT_KW`,
+`AIOPS_LOW_RENEWABLE_SHARE_PCT`, `AIOPS_BATTERY_LOW_SOC_PCT`,
+`AIOPS_BATTERY_CAPACITY_KWH`, `AIOPS_BATTERY_MAX_POWER_KW`).
 
 ## Limitations & future scope
 
@@ -152,7 +196,8 @@ and alert thresholds (`AIOPS_NET_LOAD_ALERT_KW`,
   device authentication (IEC 62351), and grid-operator approval workflows.
 - Future weather uses same-hour-yesterday persistence; a weather API would
   improve forecast accuracy.
-- Battery/DER scheduling recommendations are alert-level; full optimisation
-  (e.g. model predictive control) is future work.
+- Battery dispatch is a transparent threshold policy (charge below median,
+  discharge above the 75th percentile); model predictive control with price
+  signals is future work.
 - No authentication on the demo API; production would add RBAC + MFA
   (ISO/IEC 27001) and audit logging.
