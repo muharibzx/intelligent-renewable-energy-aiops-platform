@@ -131,6 +131,24 @@ def optimise_dispatch(forecast: list[dict],
         })
 
     grid_loads = [row["grid_net_load_kw"] for row in schedule]
+    valley_row = schedule[valley_index]
+    new_min_index = min(range(len(grid_loads)), key=lambda i: grid_loads[i])
+    new_min_row = schedule[new_min_index]
+    # Defensible valley wording: valley_filled_kw is only the change in
+    # the horizon minimum (min grid - min forecast), and the two minima
+    # are usually different hours. Lead with what actually happened at
+    # the deepest forecast hour and at the new minimum hour instead.
+    valley_note = (
+        f"Deepest forecast valley {str(valley_row['timestamp'])[11:16]} "
+        f"charges {max(valley_row['battery_kw'], 0.0):.0f} kW "
+        f"({valley_row['forecast_net_load_kw']:.0f} -> "
+        f"{valley_row['grid_net_load_kw']:.0f} kW grid load); the new "
+        f"minimum is {str(new_min_row['timestamp'])[11:16]} at "
+        f"{new_min_row['grid_net_load_kw']:.0f} kW, only "
+        f"{new_min_row['grid_net_load_kw'] - new_min_row['forecast_net_load_kw']:.0f} kW "
+        f"above that hour's own forecast. valley_filled_kw is just "
+        f"min(grid) - min(forecast) across different hours, not the "
+        f"lift at the trough hour.")
     metrics = {
         "battery_capacity_kwh": spec.capacity_kwh,
         "battery_max_power_kw": spec.max_power_kw,
@@ -147,6 +165,15 @@ def optimise_dispatch(forecast: list[dict],
         "valley_after_kw": round(min(grid_loads), 2),
         "valley_filled_kw": round(min(grid_loads) - min(loads), 2),
         "valley_reserve_kwh": round(reserve_kwh, 2),
+        "valley_forecast_timestamp": str(valley_row["timestamp"]),
+        "valley_charge_kw": round(max(valley_row["battery_kw"], 0.0), 2),
+        "valley_grid_kw": valley_row["grid_net_load_kw"],
+        "valley_new_min_timestamp": str(new_min_row["timestamp"]),
+        "valley_new_min_kw": new_min_row["grid_net_load_kw"],
+        "valley_new_min_lift_kw": round(
+            new_min_row["grid_net_load_kw"]
+            - new_min_row["forecast_net_load_kw"], 2),
+        "valley_note": valley_note,
         "charge_gain": spec.charge_gain,
         "discharge_gain": spec.discharge_gain,
         "energy_charged_kwh": round(charged, 2),

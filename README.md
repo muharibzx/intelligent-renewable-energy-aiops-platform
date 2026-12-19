@@ -166,8 +166,11 @@ python -m pytest tests/ -v
   honestly, not tuned away.
 - Battery dispatch (500 kWh / 150 kW demo battery): forecast peak
   **382 kW → 298 kW (−21.9%)**, 310 kWh charged / 307 kWh discharged,
-  valley filled 181 → 191 kW minimum grid load (valley hour itself
-  181 → 258 kW; headroom reserved before the deepest valley),
+  valley: the deepest forecast hour 14:00 charges 76 kW
+  (181 → 258 kW grid load, headroom reserved before it); the new
+  minimum is 11:00 at 191 kW, only 4 kW above that hour's own
+  forecast — do not read the 9.56 kW min-to-min difference as the
+  trough lift (see `valley_note` in `GET /api/dispatch`),
   SoC kept inside the 20–90% window
 - Tests: **35 passed** (CI runs them plus a demo smoke test on every push)
 
@@ -228,4 +231,3 @@ alert thresholds and battery size (`AIOPS_NET_LOAD_ALERT_KW`,
   signals is future work.
 - No authentication on the demo API; production would add RBAC + MFA
   (ISO/IEC 27001) and audit logging.
-

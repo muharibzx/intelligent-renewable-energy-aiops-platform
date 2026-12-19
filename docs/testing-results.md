@@ -87,9 +87,13 @@ gap above the 75th percentile (gain 1.0 both sides, same policy in
 browser and backend; browser uses its analytic JS profile, API the
 Random Forest forecast), with valley headroom reserved before the
 deepest valley hour. Result on the 24-hour forecast: peak grid net
-load **382 kW → 298 kW (−21.9%)**, valley minimum grid load
-**181 → 191 kW** (valley hour 181 → 258 kW as the battery charges
-there instead of sitting full), 310 kWh charged, 307 kWh discharged. Charts: `docs/assets/forecast-dispatch.svg` and
+load **382 kW → 298 kW (−21.9%)**. Valley, stated defensibly:
+the deepest forecast hour 14:00 charges 76 kW (181 → 258 kW grid
+load) instead of sitting full; the new minimum is 11:00 at 191 kW,
+only 4 kW above that hour's own forecast. The 9.56 kW
+`valley_filled_kw` is min(grid) − min(forecast) across different
+hours, not the lift at the trough (see `valley_note` in
+`GET /api/dispatch`). 310 kWh charged, 307 kWh discharged. Charts: `docs/assets/forecast-dispatch.svg` and
 `docs/assets/battery-schedule.svg`. The schedule is a recommendation;
 operator approval is required before dispatch.
 

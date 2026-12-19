@@ -58,6 +58,9 @@ def test_dispatch_endpoint():
     assert len(data["schedule"]) == 24
     metrics = data["metrics"]
     assert metrics["peak_after_kw"] <= metrics["peak_before_kw"]
+    assert "14:00 charges 76 kW" in metrics["valley_note"]
+    assert "new minimum is 11:00 at 191 kW" in metrics["valley_note"]
+    assert "only 4 kW above" in metrics["valley_note"]
     for row in data["schedule"]:
         assert row["action"] in {"charge", "discharge", "hold"}
         assert 20 - 0.01 <= row["soc_pct"] <= 90 + 0.01
@@ -68,6 +71,9 @@ def test_dashboard_has_charts_and_dispatch():
     assert "battery dispatch" in html.lower()
     assert "One-line grid topology" in html
     assert "Feeder fault" in html
+    assert "Frequency is injected noise" in html
+    assert "not a swing/dynamic model" in html
+    assert "data-flisr-reset" in html
 
 
 def test_insights_endpoint_compares_model_to_baselines():

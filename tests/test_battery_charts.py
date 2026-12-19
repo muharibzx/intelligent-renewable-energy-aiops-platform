@@ -60,6 +60,14 @@ def test_dispatch_valley_filling_reserves_headroom():
     assert valley_row["action"] == "charge"
     assert valley_row["battery_kw"] > 0
     assert valley_row["grid_net_load_kw"] > valley_row["forecast_net_load_kw"]
+    # Defensible valley wording: note names the trough hour charge and
+    # the new minimum hour, not just the min-to-min difference.
+    assert metrics["valley_forecast_timestamp"].endswith("T14:00:00")
+    assert metrics["valley_charge_kw"] == valley_row["battery_kw"]
+    assert metrics["valley_new_min_kw"] == metrics["valley_after_kw"]
+    assert "14:00 charges" in metrics["valley_note"]
+    assert "new minimum is" in metrics["valley_note"]
+    assert "not the" in metrics["valley_note"]
 
 
 def test_dispatch_empty_forecast():

@@ -150,7 +150,8 @@ tr.executing td{background:rgba(115,120,91,.14)}tr.holdrow td{color:var(--muted)
 <div class="limits" role="note" aria-label="Limitations">
   <b>Read this first — limitations.</b> Synthetic data only (seed 42); no real SCADA/AMI/IoT feed, no physical equipment connection, no authentication.
   The live curve is a simplified JavaScript profile; the Random Forest and Isolation Forest run offline in the repo.
-  Battery dispatch is rule-based and only executes after operator approval below. Two tabs opened at the same real time show the same values
+  Battery dispatch is rule-based and only executes after operator approval below.
+  Frequency is injected noise around 50 Hz (the dip button subtracts 0.82 Hz) — not a swing/dynamic model, and there is no df/dt. Two tabs opened at the same real time show the same values
   (deterministic seed + shared clock origin) until someone interacts. <span class="tag sim">Simulated</span>
 </div>
 
@@ -340,7 +341,10 @@ tr.executing td{background:rgba(115,120,91,.14)}tr.holdrow td{color:var(--muted)
   <p class="section-note">What this shows: supply vs demand and the battery schedule. Dispatch uses <b>one policy everywhere</b> — live, forecast, scenarios and backend <code>src/battery.py</code>: charge the headroom below median forecast net load, discharge the gap above the 75th percentile, gain exactly 1.0 both sides, with valley headroom reserved before the deepest valley hour so the battery does not sit full through the solar trough. Same policy, different forecast input: the browser applies it to its analytic JS profile, the API to the Random Forest forecast, so schedules differ <span class="tag impl">Implemented</span>; LP / MIP / MPC / genetic algorithms <span class="tag design">Design reference</span>.
   Battery model: 500 kWh, 150 kW, SoC window 20–90%, 92% round-trip efficiency applied on charge, identical to backend <code>src/battery.py</code>;
   power is clamped to available energy/headroom every step, so SoC can never leave the window.
-  <b>Pending or rejected recommendation = battery holds; only an approved recommendation executes.</b></p>
+  <b>Pending or rejected recommendation = battery holds; only an approved recommendation executes.</b>
+  Backend valley example, stated defensibly: the deepest forecast hour 14:00 charges 76 kW (181 → 258 kW grid load);
+  the new minimum is 11:00 at 191 kW, only 4 kW above that hour's own forecast — the 9.56 kW min-to-min
+  difference is not the trough lift (see <code>valley_note</code> in <code>GET /api/dispatch</code>).</p>
   <div class="grid kpi" id="balanceCards"></div>
   <p class="note" id="dispatchSummary"></p>
   <div class="approval" id="approvalPanel" aria-label="Operator approval demo"></div>
@@ -508,11 +512,26 @@ function expectedSolar(h, cloud){
   if(h < 6 || h > 19) return 0;
   return SOLAR_KWP * Math.exp(-0.5 * Math.pow((h - 13) / 3.4, 2)) * (1 - 0.75*cloud);
 }
-function expectedLoad(h){
-  var morning = 55 * Math.exp(-Math.pow(h-8.5,2)/3.2);
-  var evening = 128 * Math.exp(-Math.pow(h-19.5,2)/4.5);
-  var midday  = 35 * Math.exp(-Math.pow(h-13,2)/9);
-  return 298 + morning + evening + midday;
+function expectedTemp(h){
+  // src/data_generator.py expected temperature (noise-free):
+  // 24 + 7*sin(2*pi*(hour-9)/24).
+  return 24 + 7 * Math.sin(2 * Math.PI * (h - 9) / 24);
+}
+function expectedLoad(h, tempC){
+  // Literal src/data_generator.py load expression (noise-free):
+  // 300 + 90*exp(-0.5*((h-9)/2.6)^2) + 150*exp(-0.5*((h-19)/2.4)^2)
+  //     + 4.5*max(temperature-26, 0), clipped at 140 kW.
+  var t = (tempC === undefined) ? expectedTemp(h) : tempC;
+  return Math.max(140, 300
+    + 90 * Math.exp(-0.5 * Math.pow((h - 9) / 2.6, 2))
+    + 150 * Math.exp(-0.5 * Math.pow((h - 19) / 2.4, 2))
+    + 4.5 * Math.max(t - 26, 0));
+}
+function quantile(sorted, q){
+  // Same linearly-interpolated quantile as src/battery.py.
+  var pos = q * (sorted.length - 1);
+  var low = Math.floor(pos), high = Math.min(low + 1, sorted.length - 1);
+  return sorted[low] + (sorted[high] - sorted[low]) * (pos - low);
 }
 function expectedWind(h){
   // Literal src/data_generator.py formula with expected (noise-free)
@@ -531,7 +550,7 @@ function scenarioMods(){
   if(state.scenarios.cloudy) m.cloudBoost = 0.55;
   if(state.scenarios.winddrop) m.windFactor = 0.25;
   if(state.scenarios.peak) m.loadAdd += 95;
-  if(state.scenarios.evsurge){ m.evAdd = 68; m.loadAdd += 68; }
+  if(state.scenarios.evsurge){ m.evAdd = 68; } // EV is in grossLoad below; do not also add to loadAdd
   return m;
 }
 function activeScenarios(){ return Object.keys(state.scenarios); }
@@ -553,7 +572,7 @@ function step(){
   // (stays isolated). Isolation is pre-approved protection logic;
   // tie-switch restoration is a switching action and waits for the
   // operator — it never auto-executes.
-  if(state.flisrStage === 1 || state.flisrStage === 3 || state.flisrStage === 4){
+  if(state.flisrStage === 1 || state.flisrStage === 3){ // stage 4 (rejected) latches: no timer, operator reset only
     state.flisrTicks--;
     if(state.flisrTicks <= 0){
       if(state.flisrStage === 1){
@@ -565,9 +584,6 @@ function step(){
         state.flisrStage = 0; delete state.scenarios.feederfault;
         logEvent("FLISR complete: Feeder F3 repaired and returned to normal configuration (simulated).");
         raiseAlert("informational","flisrdone","Feeder F3 restored to normal configuration after FLISR sequence.","Review incident record and protection settings.");
-      } else if(state.flisrStage === 4){
-        state.flisrStage = 0; delete state.scenarios.feederfault;
-        logEvent("Feeder F3 repair complete after rejected restoration; returned to normal configuration (simulated).");
       }
     }
   }
@@ -581,7 +597,7 @@ function step(){
   var wind = clamp(state.windKw + noise(2.5), 0, WIND_KW);
   var ev = clamp(expectedEv(h) + mods.evAdd + noise(2), 0, 160);
   var flex = clamp(38 + 14*Math.sin((h-10)*Math.PI/10) + noise(2), 8, 80);
-  var grossLoad = clamp(expectedLoad(h) + mods.loadAdd + noise(7), 120, 640);
+  var grossLoad = clamp(expectedLoad(h, state.tempC) + ev + mods.loadAdd + noise(7), 120, 720); // base load + EV charging (surge enters via ev only)
   // Demand response actually subtracts flexible load, but only after
   // operator approval and only in the evening peak window.
   var flexShed = (state.approvalStatus === "approved" && h >= 17 && h < 22)
@@ -687,14 +703,14 @@ function dispatchThresholds(mods){
   var nets = [], valleyHour = 0, valleyNet = 1e9;
   for(var i=0;i<24;i++){
     var h = i;
-    var net = expectedLoad(h) + mods.loadAdd
+    var net = expectedLoad(h) + expectedEv(h) + mods.evAdd + mods.loadAdd
       - expectedSolar(h, clamp(state.cloud + mods.cloudBoost, 0, 0.98))
       - expectedWind(h) * mods.windFactor;
     nets.push(net);
     if(net < valleyNet){ valleyNet = net; valleyHour = h; }
   }
   nets.sort(function(a,b){return a-b;});
-  return {median: nets[12], p75: nets[18], valleyHour: valleyHour};
+  return {median: quantile(nets, 0.5), p75: quantile(nets, 0.75), valleyHour: valleyHour};
 }
 var VALLEY_CAP_SOC = SOC_MAX - BATTERY_KW * BATT_EFF / BATTERY_KWH * 100; // 62.4%
 function valleyCapSoc(idx, valleyIdx){
@@ -709,11 +725,11 @@ function forecast24(){
     var h = (startHour + i) % 24;
     var solar = expectedSolar(h, clamp(state.cloud + mods.cloudBoost, 0, 0.98));
     var wind = expectedWind(h) * mods.windFactor;
-    var load = expectedLoad(h) + mods.loadAdd;
+    var load = expectedLoad(h) + expectedEv(h) + mods.evAdd + mods.loadAdd;
     rows.push({hour:h, time:fmtTime(h*60), net: load - solar - wind});
   }
   var sorted = rows.map(function(r){return r.net;}).sort(function(a,b){return a-b;});
-  var median = sorted[12], p75 = sorted[18];
+  var median = quantile(sorted, 0.5), p75 = quantile(sorted, 0.75);
   var valleyIdx = 0;
   rows.forEach(function(r,i){ if(r.net < rows[valleyIdx].net) valleyIdx = i; });
   var soc = state.soc, charged = 0, discharged = 0, peakBefore = -1e9, peakAfter = -1e9;
@@ -792,7 +808,7 @@ function render(r, fc){
   syncControls();
   var act = activeScenarios();
   document.getElementById("scenarioLabel").textContent = act.length
-    ? "Active: " + act.join(" + ") + (state.flisrStage === 2 ? " (FLISR isolated — awaiting operator approval)" : state.flisrStage ? " (FLISR stage " + state.flisrStage + ")" : "") + " — scenarios can overlap, click again to stop one."
+    ? "Active: " + act.join(" + ") + (state.flisrStage === 2 ? " (FLISR isolated — awaiting operator approval)" : state.flisrStage === 4 ? " (FLISR restoration rejected — F3 isolated until operator reset)" : state.flisrStage ? " (FLISR stage " + state.flisrStage + ")" : "") + " — scenarios can overlap, click again to stop one."
     : "No scenario active. Scenarios can overlap.";
   document.getElementById("cards").innerHTML =
     card("Solar", r.solar.toFixed(1)+" kW", "PV plant output") +
@@ -910,7 +926,11 @@ function render(r, fc){
   if(apSig !== render._apSig){
     render._apSig = apSig;
     var ap = document.getElementById("approvalPanel");
-    if(state.flisrStage === 2){
+    if(state.flisrStage === 4){
+      ap.innerHTML = "<b>FLISR restoration REJECTED — Feeder F3 stays ISOLATED</b> <span class='tag sim'>Simulated</span><br>" +
+        "No tie switching was executed and the feeder will <b>not</b> return to normal by itself. It stays isolated until an operator resets FLISR after repair." +
+        "<br><button type='button' data-flisr-reset='1'>Operator reset FLISR (repair complete)</button>";
+    } else if(state.flisrStage === 2){
       ap.innerHTML = "<b>FLISR restoration approval required — Feeder F3 isolated</b> <span class='tag sim'>Simulated</span><br>" +
         "Protection isolation already executed (pre-approved). <b>Tie-switch restoration of healthy F3 load onto Feeder F2 will not execute until you approve it.</b> Reject to stay isolated until repair." +
         "<br><button type='button' class='approve' data-flisr-approve='1'>Approve FLISR restoration</button>" +
@@ -1086,9 +1106,15 @@ document.getElementById("approvalPanel").addEventListener("click", function(ev){
     logEvent("FLISR restoration approved by operator: F3 load via tie to F2.");
   } else if(t.getAttribute("data-flisr-reject")){
     if(state.flisrStage !== 2) return;
-    state.flisrStage = 4; state.flisrTicks = 8;
-    logAudit("Operator REJECTED FLISR restoration — Feeder F3 stays ISOLATED until repair, no tie switching (simulated).");
-    logEvent("FLISR restoration rejected by operator: F3 stays isolated.");
+    state.flisrStage = 4; state.flisrTicks = 0; // latched isolated until operator reset
+    logAudit("Operator REJECTED FLISR restoration — Feeder F3 stays ISOLATED until operator reset after repair, no tie switching (simulated).");
+    logEvent("FLISR restoration rejected by operator: F3 stays isolated until operator reset.");
+  } else if(t.getAttribute("data-flisr-reset")){
+    if(state.flisrStage !== 4) return;
+    state.flisrStage = 0; delete state.scenarios.feederfault;
+    logAudit("Operator RESET FLISR after repair — Feeder F3 returned to normal configuration by operator action (simulated).");
+    logEvent("FLISR reset by operator: Feeder F3 back in normal configuration.");
+    raiseAlert("informational","flisrreset","Feeder F3 returned to normal configuration by operator reset after rejected FLISR restoration.","Review incident record and protection settings.");
   } else if(t.getAttribute("data-approve")){
     state.approvalStatus = "approved";
     logAudit("Operator APPROVED REC-" + state.approvalSeq + " — battery dispatch now EXECUTING (schedule rows marked APPROVED), SoC will move within 20-90% window (simulated).");
@@ -1146,11 +1172,11 @@ function scenarioDay(mods, faultHour){
   for(var h=0; h<24; h++){
     var solar = expectedSolar(h, clamp(0.25 + mods.cloudBoost, 0, 0.98));
     var wind = expectedWind(h) * mods.windFactor;
-    var load = expectedLoad(h) + mods.loadAdd;
+    var load = expectedLoad(h) + expectedEv(h) + (mods.evAdd || 0) + mods.loadAdd;
     rows.push({hour:h, net: load - solar - wind});
   }
   var sorted = rows.map(function(r){return r.net;}).sort(function(a,b){return a-b;});
-  var median = sorted[12], p75 = sorted[18], soc = 55;
+  var median = quantile(sorted, 0.5), p75 = quantile(sorted, 0.75), soc = 55;
   var valleyIdx = 0;
   rows.forEach(function(r,i){ if(r.net < rows[valleyIdx].net) valleyIdx = i; });
   var peakBefore = -1e9, peakAfter = -1e9, minVolt = 1e9, peakHour = 0;
@@ -1179,7 +1205,7 @@ function renderScenarioResults(){
     ["Cloudy day", {cloudBoost:0.55, windFactor:1, loadAdd:0}, -1],
     ["Wind drop", {cloudBoost:0, windFactor:0.25, loadAdd:0}, -1],
     ["Peak demand (+95 kW)", {cloudBoost:0, windFactor:1, loadAdd:95}, -1],
-    ["EV surge (+68 kW)", {cloudBoost:0, windFactor:1, loadAdd:68}, -1],
+    ["EV surge (+68 kW EV)", {cloudBoost:0, windFactor:1, loadAdd:0, evAdd:68}, -1],
     ["Feeder fault F3 (FLISR, 1 h dip)", {cloudBoost:0, windFactor:1, loadAdd:0}, 19]
   ];
   document.getElementById("scenarioTable").innerHTML =
