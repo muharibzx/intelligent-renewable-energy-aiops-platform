@@ -149,7 +149,12 @@ def incident_list() -> dict:
     return {"count": len(records), "incidents": records}
 
 
-DASHBOARD_HTML = (Path(__file__).parent / "dashboard.html").read_text(encoding="utf-8")
+_DOCS_INDEX = Path(__file__).resolve().parent.parent / "docs" / "index.html"
+DASHBOARD_HTML = (
+    _DOCS_INDEX.read_text(encoding="utf-8")
+    if _DOCS_INDEX.exists()
+    else (Path(__file__).parent / "dashboard.html").read_text(encoding="utf-8")
+)
 
 
 @app.get("/", response_class=HTMLResponse)
