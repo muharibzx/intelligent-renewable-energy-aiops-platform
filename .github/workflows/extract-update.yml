@@ -5,6 +5,8 @@ on:
     paths:
       - ".github/workflows/extract-update.yml"
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   extract:
     runs-on: ubuntu-latest
@@ -13,7 +15,10 @@ jobs:
       - name: Unzip updated repo contents
         run: |
           python3 -m zipfile -e aiops-functional-repo-updated.zip .
-          rm -f aiops-functional-repo-updated.zip .github/workflows/extract-update.yml
+          echo "===CI_YML_START==="
+          cat .github/workflows/ci.yml
+          echo "===CI_YML_END==="
+          rm -f aiops-functional-repo-updated.zip .github/workflows/extract-update.yml .github/workflows/ci.yml
       - name: Commit and push extracted contents
         run: |
           git config user.name "github-actions[bot]"
