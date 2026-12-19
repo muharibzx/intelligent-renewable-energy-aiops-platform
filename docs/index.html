@@ -3,105 +3,385 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Renewable Grid AIOps Dashboard — Muhammad Ibrahim</title>
+<title>Smart Grid AIOps Control Center — Muhammad Ibrahim</title>
 <style>
-:root{--cream:#F4EBDD;--camel:#C19A6B;--mocha:#493629;--olive:#73785B;--charcoal:#292722;--red:#B3261E;--amber:#E6A100;--card:#FFFDF8;--muted:#7A6A55;--border:#DCC9A8}
+:root{--bg:#0d1117;--bg2:#111827;--panel:#161e2b;--panel2:#1b2536;--line:#2a3648;--text:#e8e2d4;--muted:#9aa5b5;--camel:#C19A6B;--olive:#9aa87c;--cream:#F4EBDD;--green:#4ade80;--amber:#fbbf24;--red:#f87171;--blue:#60a5fa;--cyan:#22d3ee}
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(160deg,var(--cream),#EADFC8);color:var(--charcoal);font-family:system-ui,-apple-system,Arial,sans-serif;padding:20px}
-.wrap{max-width:1180px;margin:0 auto}
-.head{background:var(--mocha);color:var(--cream);border-radius:14px;padding:20px 22px;margin-bottom:14px;border-bottom:5px solid var(--camel)}
-.head h1{margin:0 0 6px;font-size:clamp(20px,3.4vw,30px)}
-.head p{margin:0;color:#EADFC8;font-size:13px;line-height:1.5}
-.badge{display:inline-block;background:var(--olive);color:#fff;border-radius:999px;padding:2px 11px;font-size:11px;font-weight:700;letter-spacing:.4px;margin-left:6px;vertical-align:middle}
-.live-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#7ED957;margin-right:6px;animation:pulse 1.2s infinite}
-.live-dot.paused{background:var(--amber);animation:none}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(126,217,87,.6)}70%{box-shadow:0 0 0 9px rgba(126,217,87,0)}100%{box-shadow:0 0 0 0 rgba(126,217,87,0)}}
-.controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:14px}
-.controls button,.controls select{font:inherit;font-size:13px;font-weight:600;border-radius:8px;padding:8px 14px;cursor:pointer;border:1px solid var(--camel);background:var(--cream);color:var(--mocha)}
-.controls button:hover{background:#EFE0C6}
+body{margin:0;background:radial-gradient(1100px 500px at 70% -10%,#1d2a3f 0,var(--bg) 55%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding:16px}
+.wrap{max-width:1320px;margin:0 auto}
+a{color:var(--cyan)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:rgba(13,17,23,.94);border:1px solid var(--line);border-radius:14px;padding:12px 16px;backdrop-filter:blur(6px)}
+.topbar h1{font-size:clamp(17px,2.6vw,24px);margin:0;color:var(--cream)}
+.topbar .sub{width:100%;font-size:12.5px;color:var(--muted);line-height:1.5}
+.badge{display:inline-block;border-radius:999px;padding:3px 11px;font-size:11px;font-weight:800;letter-spacing:.5px;background:var(--olive);color:#10160c;vertical-align:middle}
+.badge.warn{background:var(--amber);color:#241a02}.badge.bad{background:var(--red);color:#2b0606}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--green);animation:pulse 1.2s infinite}
+.dot.paused{background:var(--amber);animation:none}.dot.bad{background:var(--red)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(74,222,128,.55)}70%{box-shadow:0 0 0 9px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+nav.sections{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 4px}
+nav.sections a{font-size:12.5px;font-weight:600;text-decoration:none;color:var(--text);border:1px solid var(--line);background:var(--panel);padding:6px 12px;border-radius:999px}
+nav.sections a:hover{border-color:var(--camel);color:var(--cream)}
+.controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+.controls button,.controls select{font:inherit;font-size:13px;font-weight:700;border-radius:8px;padding:8px 14px;cursor:pointer;border:1px solid var(--camel);background:var(--panel2);color:var(--cream)}
+.controls button:hover{border-color:var(--cream)}
 .controls button.danger{border-color:var(--red);color:var(--red)}
-.controls button.primary{background:var(--olive);color:#fff;border-color:var(--olive)}
+.controls button.primary{background:var(--olive);color:#10160c;border-color:var(--olive)}
+.controls button.scenario{border-color:var(--blue);color:var(--blue)}
 .controls label{font-size:13px;color:var(--muted);font-weight:600}
-.clock{margin-left:auto;font-size:13px;color:var(--muted);font-weight:600}
-h2{color:var(--mocha);margin:24px 0 10px;font-size:18px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:11px}
-.card{background:var(--card);border:1px solid var(--border);border-top:4px solid var(--olive);border-radius:12px;padding:12px 14px;box-shadow:0 2px 8px rgba(73,54,41,.08)}
+.controls .group{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.controls .glabel{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--camel);font-weight:800;width:100%}
+h2{color:var(--cream);margin:26px 0 4px;font-size:19px}
+h2 .slide{font-size:11px;color:var(--camel);font-weight:800;letter-spacing:.6px;text-transform:uppercase;margin-left:8px}
+.section-note{color:var(--muted);font-size:13px;margin:0 0 12px;line-height:1.55}
+.grid{display:grid;gap:14px}
+.grid.kpi{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.grid.three{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-top:4px solid var(--olive);border-radius:12px;padding:12px 14px}
 .card span{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
-.card b{font-size:22px;display:block;color:var(--mocha);margin-top:3px}
+.card b{font-size:22px;display:block;color:var(--cream);margin-top:3px}
 .card small{color:var(--muted)}
-.card.bad{border-top-color:var(--red)} .card.bad b{color:var(--red)}
-.panel{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;overflow-x:auto;box-shadow:0 2px 8px rgba(73,54,41,.06)}
+.card.bad{border-top-color:var(--red)}.card.bad b{color:var(--red)}
+.card.warn{border-top-color:var(--amber)}.card.warn b{color:var(--amber)}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto}
+.panel h3{margin:0 0 10px;font-size:15px;color:var(--cream)}
 canvas{width:100%;height:auto;display:block}
-.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--mocha);margin-top:8px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--muted);margin-top:8px}
 .legend i{display:inline-block;width:16px;height:4px;vertical-align:middle;margin-right:5px;border-radius:2px}
-.alert{border-left:6px solid var(--olive);background:var(--card);padding:10px 14px;margin:8px 0;border-radius:8px;box-shadow:0 1px 5px rgba(73,54,41,.07)}
-.alert.critical{border-color:var(--red)} .alert.warning{border-color:var(--amber)} .alert.informational{border-color:var(--camel)}
-.alert small{color:var(--muted)}
 table{border-collapse:collapse;width:100%;font-size:13px}
-td,th{border-bottom:1px solid #E7DAC2;padding:6px 9px;text-align:right;white-space:nowrap}
-th{color:var(--muted)} td:first-child,th:first-child{text-align:left}
-.charge{color:var(--olive);font-weight:700}.discharge{color:var(--red);font-weight:700}.hold{color:var(--muted)}
+td,th{border-bottom:1px solid var(--line);padding:6px 9px;text-align:right;white-space:nowrap}
+th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.4px}
+td:first-child,th:first-child{text-align:left}
+.status{font-weight:800;font-size:11.5px;letter-spacing:.4px}
+.ok{color:var(--green)}.warn-t{color:var(--amber)}.bad-t{color:var(--red)}.info-t{color:var(--cyan)}
+.bar{height:8px;background:#0a0f16;border:1px solid var(--line);border-radius:99px;overflow:hidden;min-width:90px}
+.bar>i{display:block;height:100%;background:var(--olive);border-radius:99px;transition:width .6s}
+.bar>i.hot{background:var(--amber)}.bar>i.over{background:var(--red)}
+.alert{border-left:6px solid var(--olive);background:var(--panel);padding:10px 14px;margin:8px 0;border-radius:8px}
+.alert.critical{border-color:var(--red)}.alert.warning{border-color:var(--amber)}.alert.informational{border-color:var(--camel)}
+.alert small{color:var(--muted)}
+.alert button{font:inherit;font-size:12px;font-weight:700;margin-left:10px;border-radius:7px;padding:4px 11px;cursor:pointer;border:1px solid var(--camel);background:var(--panel2);color:var(--cream)}
+.alert button[disabled]{opacity:.55;cursor:default}
+.charge{color:var(--green);font-weight:700}.discharge{color:var(--amber);font-weight:700}.hold{color:var(--muted)}
 .note{color:var(--muted);font-size:13px;line-height:1.55}
-footer{margin-top:28px;color:var(--muted);font-size:13px}
-@media(max-width:640px){body{padding:12px}.clock{margin-left:0;width:100%}}
+.meter{margin:10px 0}
+.meter .mlabel{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:5px}
+.meter .track{position:relative;height:14px;background:linear-gradient(90deg,#7f1d1d 0 12%,#14532d 12% 88%,#7f1d1d 88% 100%);border:1px solid var(--line);border-radius:99px}
+.meter .needle{position:absolute;top:-3px;width:4px;height:18px;background:var(--cream);border-radius:2px;transition:left .6s}
+.big-index{font-size:44px;font-weight:800;color:var(--cream)}
+.layer{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.layer:last-child{border-bottom:none}
+.layer .num{flex:0 0 30px;height:30px;border-radius:50%;background:var(--panel);border:1px solid var(--camel);color:var(--camel);font-weight:800;display:flex;align-items:center;justify-content:center}
+.layer b{color:var(--cream)}
+.layer p{margin:2px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.layer .health{margin-left:auto;text-align:right;flex:0 0 92px}
+.log{list-style:none;margin:0;padding:0;font-size:13px}
+.log li{padding:7px 0 7px 16px;border-left:2px solid var(--line);position:relative;color:var(--text);line-height:1.45}
+.log li::before{content:"";position:absolute;left:-5px;top:13px;width:8px;height:8px;border-radius:50%;background:var(--camel)}
+.log time{color:var(--muted);font-size:11.5px;margin-right:8px;font-variant-numeric:tabular-nums}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.calc label{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px;display:block}
+.calc input{width:100%;margin-top:6px;font:inherit;font-size:16px;font-weight:700;color:var(--cream);background:#0a0f16;border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+.calc-out{margin-top:14px;background:#0a0f16;border:1px solid var(--line);border-radius:10px;padding:13px 15px;font-size:14.5px;line-height:1.8}
+footer{margin-top:30px;color:var(--muted);font-size:13px;line-height:1.6;border-top:1px solid var(--line);padding-top:16px}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+@media(max-width:640px){body{padding:10px}.grid.two,.grid.three{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header class="head">
-<h1>Intelligent Renewable Energy Grid — AIOps Dashboard <span class="badge">LIVE SIMULATION · SYNTHETIC DATA</span></h1>
-<p><span class="live-dot" id="liveDot"></span><span id="liveLabel">Live</span> client-side simulation ticking every second: solar, wind, load, weather, battery, voltage and frequency update in your browser, with forecasting, anomaly detection, alerts, incidents and battery dispatch recomputed continuously. Functional demonstration on synthetic data, not a live utility grid. Recommendations require operator approval before dispatch.</p>
+
+<header class="topbar">
+  <h1>Smart Grid AIOps Control Center <span class="badge">LIVE SIMULATION · SYNTHETIC DATA</span></h1>
+  <span class="pill"><span class="dot" id="liveDot" aria-hidden="true"></span><span id="liveLabel">Live</span></span>
+  <span class="pill">Grid status: <b id="gridStatus" class="ok">NORMAL</b></span>
+  <span class="pill" id="clock">Simulated time: —</span>
+  <span class="pill">Operator approval: <b class="warn-t">REQUIRED</b> for critical actions</span>
+  <p class="sub">Intelligent Renewable Energy Grid Integration AIOps Platform — DER orchestration, predictive load balancing and automated grid stability management. This control center runs a client-side simulation on synthetic data in your browser (not a live utility grid): telemetry, forecasting, anomaly detection, DER dispatch, stability monitoring and security audit update every second. The platform recommends; the authorised operator decides.</p>
 </header>
-<div class="controls">
-<button class="primary" id="pauseBtn" type="button">Pause</button>
-<label for="speedSel">Speed</label>
-<select id="speedSel">
-<option value="1" selected>1x (5 sim-min / sec)</option>
-<option value="5">5x</option>
-<option value="12">12x (1 sim-hour / sec)</option>
-<option value="60">60x</option>
-</select>
-<button class="danger" id="voltBtn" type="button">Inject voltage fault</button>
-<button class="danger" id="freqBtn" type="button">Inject frequency dip</button>
-<button id="resetBtn" type="button">Reset simulation</button>
-<span class="clock" id="clock">Simulated time: —</span>
+
+<nav class="sections" aria-label="Dashboard sections">
+  <a href="#overview">Overview</a><a href="#topology">Grid topology</a><a href="#der">DER fleet</a>
+  <a href="#telemetry">SCADA / PMU / AMI</a><a href="#architecture">AIOps architecture</a>
+  <a href="#forecast">Forecasting</a><a href="#alerts-sec">Alerts &amp; incidents</a>
+  <a href="#orchestration">Orchestration</a><a href="#stability">Stability</a>
+  <a href="#sysops">SysOps KPIs</a><a href="#security">Cybersecurity</a>
+  <a href="#usecase">Use case</a><a href="#events">Event log</a>
+</nav>
+
+<div class="controls" aria-label="Simulation controls">
+  <div class="group">
+    <span class="glabel">Simulation controls</span>
+    <button class="primary" id="pauseBtn" type="button">Pause</button>
+    <label for="speedSel">Speed</label>
+    <select id="speedSel" aria-label="Simulation speed">
+      <option value="1" selected>1x (5 sim-min / sec)</option>
+      <option value="5">5x</option>
+      <option value="12">12x (1 sim-hour / sec)</option>
+      <option value="60">60x</option>
+    </select>
+    <button class="danger" id="voltBtn" type="button">Inject voltage fault</button>
+    <button class="danger" id="freqBtn" type="button">Inject frequency dip</button>
+    <button id="resetBtn" type="button">Reset simulation</button>
+  </div>
+  <div class="group">
+    <span class="glabel">Scenario testing (synthetic)</span>
+    <button class="scenario" id="scCloud" type="button">Cloudy day</button>
+    <button class="scenario" id="scWind" type="button">Wind drop</button>
+    <button class="scenario" id="scPeak" type="button">Peak demand</button>
+    <button class="scenario" id="scEv" type="button">EV surge</button>
+    <button class="scenario" id="scFault" type="button">Feeder fault (FLISR)</button>
+    <span class="note" id="scenarioLabel">No scenario active.</span>
+  </div>
 </div>
-<div class="cards" id="cards"></div>
-<h2>Live telemetry</h2>
-<div class="panel"><canvas id="liveChart" width="1120" height="300"></canvas>
-<div class="legend"><span><i style="background:#493629"></i>Load</span><span><i style="background:#E6A100"></i>Solar</span><span><i style="background:#3E6B8C"></i>Wind</span><span><i style="background:#B3261E"></i>Net load</span></div></div>
-<h2>Active alerts</h2>
-<div id="alerts"></div>
-<h2>Incidents</h2>
-<div id="incidents"></div>
-<h2>Next 24 hours — forecast vs battery dispatch (recomputed live)</h2>
-<div class="panel"><canvas id="fcChart" width="1120" height="280"></canvas>
-<div class="legend"><span><i style="background:#B3261E"></i>Forecast net load</span><span><i style="background:#73785B"></i>After battery dispatch</span></div></div>
-<p class="note" id="dispatchSummary"></p>
-<div class="panel"><table id="dispatchTable">
-<tr><th>Time</th><th>Forecast net load</th><th>Battery kW</th><th>Action</th><th>Grid net load</th><th>SoC %</th></tr>
-</table></div>
-<h2>Model evidence (offline evaluation, synthetic data seed 42)</h2>
-<div class="panel"><table>
-<tr><th>Predictor</th><th>MAE kW</th><th>RMSE kW</th></tr>
-<tr><td>ML model (Random Forest)</td><td>25.92</td><td>42.744</td></tr>
-<tr><td>Persistence (same hour yesterday)</td><td>43.92</td><td>57.097</td></tr>
-<tr><td>Seasonal naive (same hour last week)</td><td>51.69</td><td>68.384</td></tr>
-</table>
-<p class="note">Forecast R² 0.851 on a chronological hold-out (556 train / 139 test hourly rows, 695 processed). Data quality: 0 missing cells, 0 duplicate timestamps, 100% complete. Automated tests: <b>33 passed</b> (CI runs pytest plus a demo smoke test on every push). Source code, ML pipeline, Docker deployment and testing evidence are in the GitHub repository.</p></div>
-<footer>Prepared by Muhammad Ibrahim — EduQual Level 6, Diploma in Artificial Intelligence Operations. Synthetic demonstration, not a live grid; critical control actions always require operator approval — the platform recommends, the operator decides.</footer>
+
+<section id="overview" aria-label="Key performance indicators">
+  <h2>Grid overview <span class="slide">Slides 3–6 · Problem &amp; objectives</span></h2>
+  <p class="section-note">Live operating picture: variable renewable generation, supply–demand balance and limited visibility are the core problems (Slide 4); forecasting, monitoring, DER orchestration, automated management and reliability/security are the objectives (Slide 5).</p>
+  <div class="grid kpi" id="cards"></div>
+  <div class="panel" style="margin-top:14px"><h3>Live telemetry — load, solar, wind, net load</h3>
+    <canvas id="liveChart" width="1240" height="300" role="img" aria-label="Live telemetry chart"></canvas>
+    <div class="legend"><span><i style="background:#F4EBDD"></i>Load</span><span><i style="background:#fbbf24"></i>Solar</span><span><i style="background:#60a5fa"></i>Wind</span><span><i style="background:#f87171"></i>Net load</span></div>
+  </div>
+</section>
+
+<section id="topology" aria-label="Grid topology">
+  <h2>One-line grid topology <span class="slide">Slide 9 · Grid infrastructure</span></h2>
+  <p class="section-note">Utility grid → substation → distribution feeders → DERs and consumers. Values are live simulated power flows; breaker and feeder colours show operating status. Reverse power flow, congestion and voltage fluctuation are the integration challenges from Slide 8.</p>
+  <div class="panel">
+    <svg id="topoSvg" viewBox="0 0 1240 430" width="100%" role="img" aria-label="One-line diagram of utility grid, substation, feeders, solar, wind, battery, EV chargers, flexible load and homes">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C19A6B"/></marker>
+      </defs>
+      <!-- utility -->
+      <rect x="30" y="165" width="150" height="90" rx="12" fill="#1b2536" stroke="#C19A6B"/>
+      <text x="105" y="195" text-anchor="middle" fill="#F4EBDD" font-size="15" font-weight="700">Utility grid</text>
+      <text x="105" y="218" text-anchor="middle" fill="#9aa5b5" font-size="12">import / export</text>
+      <text id="topoImport" x="105" y="240" text-anchor="middle" fill="#22d3ee" font-size="14" font-weight="700">— kW</text>
+      <!-- substation -->
+      <rect x="300" y="150" width="180" height="120" rx="12" fill="#1b2536" stroke="#9aa87c" stroke-width="2"/>
+      <text x="390" y="182" text-anchor="middle" fill="#F4EBDD" font-size="15" font-weight="700">Substation</text>
+      <text x="390" y="203" text-anchor="middle" fill="#9aa5b5" font-size="12">transformer 11 kV / 400 V</text>
+      <text id="topoSubV" x="390" y="226" text-anchor="middle" fill="#22d3ee" font-size="13" font-weight="700">— V</text>
+      <text id="topoSubF" x="390" y="246" text-anchor="middle" fill="#22d3ee" font-size="13" font-weight="700">— Hz</text>
+      <line x1="180" y1="210" x2="292" y2="210" stroke="#C19A6B" stroke-width="3" marker-end="url(#arr)"/>
+      <!-- feeder bus -->
+      <line x1="480" y1="210" x2="560" y2="210" stroke="#C19A6B" stroke-width="3"/>
+      <line x1="560" y1="60" x2="560" y2="360" stroke="#2a3648" stroke-width="5"/>
+      <text x="560" y="42" text-anchor="middle" fill="#9aa5b5" font-size="12">feeder bus</text>
+      <!-- feeders -->
+      <g font-size="13">
+        <line id="lineF1" x1="560" y1="80" x2="700" y2="80" stroke="#4ade80" stroke-width="3" marker-end="url(#arr)"/>
+        <rect id="brkF1" x="612" y="71" width="18" height="18" fill="#4ade80"/>
+        <text x="700" y="72" fill="#F4EBDD" font-weight="700">Feeder F1 · Residential North</text>
+        <text id="topoF1" x="700" y="94" fill="#9aa5b5">—</text>
+
+        <line id="lineF2" x1="560" y1="160" x2="700" y2="160" stroke="#4ade80" stroke-width="3" marker-end="url(#arr)"/>
+        <rect id="brkF2" x="612" y="151" width="18" height="18" fill="#4ade80"/>
+        <text x="700" y="152" fill="#F4EBDD" font-weight="700">Feeder F2 · Commercial</text>
+        <text id="topoF2" x="700" y="174" fill="#9aa5b5">—</text>
+
+        <line id="lineF3" x1="560" y1="240" x2="700" y2="240" stroke="#4ade80" stroke-width="3" marker-end="url(#arr)"/>
+        <rect id="brkF3" x="612" y="231" width="18" height="18" fill="#4ade80"/>
+        <text x="700" y="232" fill="#F4EBDD" font-weight="700">Feeder F3 · Industrial</text>
+        <text id="topoF3" x="700" y="254" fill="#9aa5b5">—</text>
+
+        <line id="lineF4" x1="560" y1="320" x2="700" y2="320" stroke="#4ade80" stroke-width="3" marker-end="url(#arr)"/>
+        <rect id="brkF4" x="612" y="311" width="18" height="18" fill="#4ade80"/>
+        <text x="700" y="312" fill="#F4EBDD" font-weight="700">Feeder F4 · Residential South</text>
+        <text id="topoF4" x="700" y="334" fill="#9aa5b5">—</text>
+      </g>
+      <!-- DERs -->
+      <g font-size="13">
+        <rect x="1010" y="30" width="200" height="62" rx="10" fill="#1b2536" stroke="#fbbf24"/>
+        <text x="1110" y="55" text-anchor="middle" fill="#F4EBDD" font-weight="700">Solar PV plant</text>
+        <text id="topoSolar" x="1110" y="77" text-anchor="middle" fill="#fbbf24" font-weight="700">— kW</text>
+        <rect x="1010" y="108" width="200" height="62" rx="10" fill="#1b2536" stroke="#60a5fa"/>
+        <text x="1110" y="133" text-anchor="middle" fill="#F4EBDD" font-weight="700">Wind farm</text>
+        <text id="topoWind" x="1110" y="155" text-anchor="middle" fill="#60a5fa" font-weight="700">— kW</text>
+        <rect x="1010" y="186" width="200" height="62" rx="10" fill="#1b2536" stroke="#9aa87c"/>
+        <text x="1110" y="211" text-anchor="middle" fill="#F4EBDD" font-weight="700">Battery BESS</text>
+        <text id="topoBatt" x="1110" y="233" text-anchor="middle" fill="#9aa87c" font-weight="700">—</text>
+        <rect x="1010" y="264" width="200" height="62" rx="10" fill="#1b2536" stroke="#22d3ee"/>
+        <text x="1110" y="289" text-anchor="middle" fill="#F4EBDD" font-weight="700">EV chargers</text>
+        <text id="topoEv" x="1110" y="311" text-anchor="middle" fill="#22d3ee" font-weight="700">— kW</text>
+        <rect x="1010" y="342" width="200" height="62" rx="10" fill="#1b2536" stroke="#C19A6B"/>
+        <text x="1110" y="367" text-anchor="middle" fill="#F4EBDD" font-weight="700">Flexible load / homes</text>
+        <text id="topoFlex" x="1110" y="389" text-anchor="middle" fill="#C19A6B" font-weight="700">— kW</text>
+        <path d="M1010 61 H940 V210" fill="none" stroke="#2a3648" stroke-width="2"/>
+        <path d="M1010 139 H940" fill="none" stroke="#2a3648" stroke-width="2"/>
+        <path d="M1010 217 H940" fill="none" stroke="#2a3648" stroke-width="2"/>
+        <path d="M1010 295 H940" fill="none" stroke="#2a3648" stroke-width="2"/>
+        <path d="M1010 373 H940 V210" fill="none" stroke="#2a3648" stroke-width="2"/>
+        <line x1="940" y1="60" x2="940" y2="373" stroke="#2a3648" stroke-width="5"/>
+        <line x1="700" y1="210" x2="932" y2="210" stroke="#C19A6B" stroke-width="2" stroke-dasharray="6 5"/>
+      </g>
+    </svg>
+  </div>
+  <div class="panel" style="margin-top:14px"><h3>Distribution feeders</h3>
+    <table id="feederTable" aria-label="Feeder status table">
+      <tr><th>Feeder</th><th>Load kW</th><th>Capacity kW</th><th>Loading</th><th>Voltage V</th><th>Breaker</th><th>Status</th></tr>
+    </table>
+  </div>
+</section>
+
+<section id="der" aria-label="DER fleet">
+  <h2>DER fleet <span class="slide">Slide 7 · Understanding DERs</span></h2>
+  <p class="section-note">Distributed Energy Resources turn consumers from passive users into producers, storage providers and flexible participants. Fleet status below is simulated.</p>
+  <div class="panel"><table id="derTable" aria-label="DER fleet table">
+    <tr><th>Resource</th><th>Type</th><th>Capacity</th><th>Output now</th><th>Utilisation</th><th>Mode</th><th>Status</th></tr>
+  </table></div>
+</section>
+
+<section id="telemetry" aria-label="SCADA PMU AMI telemetry">
+  <h2>SCADA · PMU · AMI telemetry <span class="slide">Slides 9, 12–13 · Edge &amp; data pipeline</span></h2>
+  <p class="section-note">SCADA monitors grid equipment, PMUs stream synchronised phasor measurements, AMI smart meters report consumption with two-way communication. Data flows through validation, cleaning and storage before AI analysis (Slide 13).</p>
+  <div class="grid three">
+    <div class="panel"><h3>PMU — phasor measurement</h3><div id="pmuPanel"></div></div>
+    <div class="panel"><h3>SCADA — supervisory control</h3><div id="scadaPanel"></div></div>
+    <div class="panel"><h3>AMI — smart metering</h3><div id="amiPanel"></div></div>
+  </div>
+</section>
+
+<section id="architecture" aria-label="AIOps architecture">
+  <h2>6-layer AIOps architecture <span class="slide">Slides 10–11 · Platform architecture</span></h2>
+  <p class="section-note">Monitor → Analyse → Predict → Optimise → Respond → Learn. Technology mapping (proposed examples): SCADA/MQTT/OPC UA acquisition, Python/Kafka processing, PostgreSQL/time-series storage, scikit-learn/TensorFlow AI, Grafana visualisation, Docker/Kubernetes infrastructure, TLS/RBAC/audit security.</p>
+  <div class="panel" id="layersPanel"></div>
+</section>
+
+<section id="forecast" aria-label="Forecasting">
+  <h2>AI forecasting &amp; predictive analytics <span class="slide">Slide 14 · Forecasting</span></h2>
+  <p class="section-note">Net load = load − solar − wind: the demand batteries and dispatchable generation must cover. The 24-hour forecast below recomputes live; model evidence is from the offline synthetic evaluation (seed 42).</p>
+  <div class="panel"><canvas id="fcChart" width="1240" height="280" role="img" aria-label="24 hour forecast versus battery dispatch chart"></canvas>
+    <div class="legend"><span><i style="background:#f87171"></i>Forecast net load</span><span><i style="background:#9aa87c"></i>After battery dispatch</span></div>
+  </div>
+  <div class="panel" style="margin-top:14px"><h3>Model evidence (offline evaluation, synthetic data)</h3>
+    <table aria-label="Forecast model evidence">
+      <tr><th>Predictor</th><th>MAE kW</th><th>RMSE kW</th><th>Notes</th></tr>
+      <tr><td>ML model (Random Forest)</td><td>25.92</td><td>42.744</td><td>R² 0.851, chronological hold-out</td></tr>
+      <tr><td>Persistence (same hour yesterday)</td><td>43.92</td><td>57.097</td><td>Naive baseline</td></tr>
+      <tr><td>Seasonal naive (same hour last week)</td><td>51.69</td><td>68.384</td><td>Naive baseline</td></tr>
+    </table>
+    <p class="note">556 train / 139 test hourly rows (695 processed). Data quality: 0 missing cells, 0 duplicate timestamps, 100% complete. Automated tests: <b>33 passed</b> (CI runs pytest plus a demo smoke test on every push).</p>
+  </div>
+</section>
+
+<section id="alerts-sec" aria-label="Alerts and incidents">
+  <h2>Anomaly detection, alerts &amp; incidents <span class="slide">Slide 15 · Intelligent alerts</span></h2>
+  <p class="section-note">Isolation Forest plus voltage/frequency engineering-limit rules in the backend; this live simulation applies the same limit logic. Acknowledge incidents to record operator review (local state, written to the audit log).</p>
+  <h3 style="color:var(--cream)">Active alerts</h3>
+  <div id="alerts"></div>
+  <h3 style="color:var(--cream)">Incidents</h3>
+  <div id="incidents"></div>
+</section>
+
+<section id="orchestration" aria-label="DER orchestration and load balancing">
+  <h2>DER orchestration &amp; predictive load balancing <span class="slide">Slides 16–17 · Intelligent management</span></h2>
+  <p class="section-note">Energy balance = available supply − demand. The orchestration engine checks resource availability, battery SoC, equipment limits, grid constraints and user requirements before recommending a schedule. Optimisation options: linear programming, mixed-integer programming, model predictive control, genetic algorithms.</p>
+  <div class="grid kpi" id="balanceCards"></div>
+  <p class="note" id="dispatchSummary"></p>
+  <div class="panel"><table id="dispatchTable" aria-label="Battery dispatch schedule">
+    <tr><th>Time</th><th>Forecast net load</th><th>Battery kW</th><th>Action</th><th>Grid net load</th><th>SoC %</th></tr>
+  </table></div>
+</section>
+
+<section id="stability" aria-label="Grid stability">
+  <h2>Grid stability &amp; automated response <span class="slide">Slide 18 · Stability</span></h2>
+  <p class="section-note">Response cycle: Detect → Analyse → Recommend → Respond → Verify. Critical actions need authorised operator approval; only pre-approved actions within defined safety limits run automatically, and everything is logged.</p>
+  <div class="grid two">
+    <div class="panel"><h3>Voltage &amp; frequency vs limits</h3>
+      <div class="meter"><div class="mlabel"><span>Voltage (limits 380–420 V)</span><b id="voltVal">—</b></div>
+        <div class="track"><div class="needle" id="voltNeedle" style="left:50%"></div></div></div>
+      <div class="meter"><div class="mlabel"><span>Frequency (limits 49.5–50.5 Hz)</span><b id="freqVal">—</b></div>
+        <div class="track"><div class="needle" id="freqNeedle" style="left:50%"></div></div></div>
+      <p class="note" id="stabilityNote"></p>
+    </div>
+    <div class="panel"><h3>Stability index (simulated)</h3>
+      <div class="big-index" id="stabilityIndex">—</div>
+      <p class="note">Composite of voltage deviation, frequency deviation, feeder loading and power balance. 100 = perfectly stable operating point.</p>
+      <div id="stabilityFactors"></div>
+    </div>
+  </div>
+</section>
+
+<section id="sysops" aria-label="SysOps and KPIs">
+  <h2>SysOps, observability &amp; performance KPIs <span class="slide">Slides 19–20 · Operations</span></h2>
+  <p class="section-note">Monitoring tells you <i>what</i> is wrong; observability (metrics, logs, traces) tells you <i>why</i>. Platform stack: Docker, Kubernetes, Terraform, Ansible, Jenkins CI/CD, Prometheus, Grafana. Values below are simulated platform telemetry.</p>
+  <div class="grid kpi" id="sysopsCards"></div>
+</section>
+
+<section id="security" aria-label="Cybersecurity and standards">
+  <h2>Cybersecurity &amp; standards <span class="slide">Slides 21–22 · Defense-in-depth</span></h2>
+  <p class="section-note">Defense-in-depth: physical, network, device/application, data/identity and monitoring layers, protecting confidentiality, integrity, availability, authentication and accountability. Mentioning frameworks does not mean the platform is certified or compliant.</p>
+  <div class="grid two">
+    <div class="panel"><h3>Security controls (simulated status)</h3><div id="securityPanel"></div></div>
+    <div class="panel"><h3>Standards &amp; governance</h3>
+      <table aria-label="Standards table">
+        <tr><th>Standard</th><th>Scope</th><th>Status</th></tr>
+        <tr><td>IEEE 1547</td><td>DER interconnection</td><td class="status info-t">DESIGN REFERENCE</td></tr>
+        <tr><td>IEC 61850</td><td>Substation automation communication</td><td class="status info-t">DESIGN REFERENCE</td></tr>
+        <tr><td>IEC 62351</td><td>Power-system communication security</td><td class="status info-t">DESIGN REFERENCE</td></tr>
+        <tr><td>IEC 62443</td><td>Industrial control cybersecurity</td><td class="status info-t">DESIGN REFERENCE</td></tr>
+        <tr><td>ISO/IEC 27001</td><td>Information security management</td><td class="status info-t">DESIGN REFERENCE</td></tr>
+        <tr><td>NIST CSF 2.0</td><td>Cybersecurity risk management</td><td class="status info-t">DESIGN REFERENCE</td></tr>
+      </table>
+      <p class="note">Governance: interoperability, cybersecurity, data governance and AI governance (explainability, human oversight, validation, drift monitoring).</p>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:14px"><h3>Audit log (simulated)</h3><ul class="log" id="auditLog"></ul></div>
+</section>
+
+<section id="usecase" aria-label="Use case calculator">
+  <h2>End-to-end use case calculator <span class="slide">Slide 23 · Practical use case</span></h2>
+  <p class="section-note">Hypothetical worked example from the presentation — edit the inputs and the energy balance recalculates. Default: demand 100 MW, solar 35 MW, wind 25 MW, battery discharge 15 MW → remaining requirement 25 MW.</p>
+  <div class="panel">
+    <div class="calc">
+      <div><label for="ucDemand">Total demand (MW)</label><input id="ucDemand" type="number" value="100" min="0" step="1"></div>
+      <div><label for="ucSolar">Solar generation (MW)</label><input id="ucSolar" type="number" value="35" min="0" step="1"></div>
+      <div><label for="ucWind">Wind generation (MW)</label><input id="ucWind" type="number" value="25" min="0" step="1"></div>
+      <div><label for="ucBattery">Battery discharge (MW)</label><input id="ucBattery" type="number" value="15" min="0" step="1"></div>
+    </div>
+    <div class="calc-out" id="ucOut" aria-live="polite"></div>
+    <p class="note">Six steps: data collection → data processing → AI forecasting → anomaly detection → DER coordination → monitoring &amp; evaluation. Actual battery contribution depends on SoC, power rating, operating limits and grid requirements. Expected results are evaluated by simulation/pilot, not claimed as measured (Slide 24).</p>
+  </div>
+</section>
+
+<section id="events" aria-label="Event log">
+  <h2>Event log <span class="slide">Slides 20, 25 · Observability &amp; conclusion</span></h2>
+  <p class="section-note">“Intelligent energy management depends not only on renewable generation, but on reliable data, coordinated decisions and secure operations.”</p>
+  <div class="panel"><ul class="log" id="eventLog"></ul></div>
+</section>
+
+<footer>
+  Prepared by Muhammad Ibrahim — EduQual Level 6, Diploma in Artificial Intelligence Operations.
+  Implementing an Intelligent Renewable Energy Grid Integration AIOps Platform.
+  Synthetic demonstration, not a live grid; critical control actions always require operator approval — the platform recommends, the operator decides.
+  Source code, ML pipeline, Docker deployment and testing evidence are in the GitHub repository.
+</footer>
 </div>
+
 <script>
 "use strict";
 var TICK_MS = 1000;
+var BATTERY_KWH = 500, BATTERY_KW = 150, SOC_MIN = 20, SOC_MAX = 90;
+var FEEDERS = [
+  {id:"F1", name:"Residential North", share:0.32, capacity:190, vOffset:2},
+  {id:"F2", name:"Commercial",        share:0.27, capacity:170, vOffset:0},
+  {id:"F3", name:"Industrial",        share:0.23, capacity:150, vOffset:-3},
+  {id:"F4", name:"Residential South", share:0.18, capacity:130, vOffset:1}
+];
 var state;
 function freshState(){
   return { simMinutes: 11*60, day: 1, running: true, speed: 1, cloud: 0.25,
     windKw: 55, soc: 55, tempC: 27, voltFaultTicks: 0, freqFaultTicks: 0,
-    anomalyCount: 0, incidentSeq: 0, history: [], alerts: [], incidents: [], lastAlertKey: {} };
+    anomalyCount: 0, incidentSeq: 0, history: [], alerts: [], incidents: [],
+    lastAlertKey: {}, events: [], audit: [], ticks: 0,
+    scenario: null, scenarioTicks: 0, flisrStage: 0, flisrTicks: 0,
+    amiOnline: 12480, latencyMs: 240, completeness: 99.7 };
 }
 state = freshState();
-var BATTERY_KWH = 500, BATTERY_KW = 150, SOC_MIN = 20, SOC_MAX = 90;
 function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
 function noise(amp){ return (Math.random()*2 - 1) * amp; }
 function hourOfDay(){ return (state.simMinutes % 1440) / 60; }
@@ -109,6 +389,15 @@ function fmtTime(mins){
   var m = ((mins % 1440) + 1440) % 1440;
   var hh = Math.floor(m/60), mm = Math.floor(m%60);
   return (hh<10?"0":"")+hh+":"+(mm<10?"0":"")+mm;
+}
+function stamp(){ return "Day " + state.day + " " + fmtTime(state.simMinutes); }
+function logEvent(msg){
+  state.events.unshift({t: stamp(), msg: msg});
+  state.events = state.events.slice(0, 14);
+}
+function logAudit(msg){
+  state.audit.unshift({t: stamp(), msg: msg});
+  state.audit = state.audit.slice(0, 10);
 }
 function expectedSolar(h, cloud){
   if(h < 6 || h > 19) return 0;
@@ -122,18 +411,61 @@ function expectedLoad(h){
   return 298 + morning + evening + midday;
 }
 function expectedWind(h){ return 52 + 18*Math.sin((h-3)*Math.PI/12); }
+function expectedEv(h){
+  var evening = 42 * Math.exp(-Math.pow(h-20,2)/3.5);
+  var morning = 10 * Math.exp(-Math.pow(h-8,2)/2.5);
+  return 6 + evening + morning;
+}
+function scenarioMods(){
+  var m = {cloudBoost:0, windFactor:1, loadAdd:0, evAdd:0, flexShed:0};
+  if(state.scenarioTicks <= 0) return m;
+  if(state.scenario === "cloudy") m.cloudBoost = 0.55;
+  if(state.scenario === "winddrop") m.windFactor = 0.25;
+  if(state.scenario === "peak"){ m.loadAdd = 95; }
+  if(state.scenario === "evsurge"){ m.evAdd = 68; m.loadAdd = 68; }
+  return m;
+}
 function step(){
-  var dtMin = 5 * state.speed;
-  var dtH = dtMin / 60;
+  var dtMin = 5 * state.speed, dtH = dtMin / 60;
+  state.ticks++;
   state.simMinutes += dtMin;
   if(state.simMinutes >= 1440){ state.simMinutes -= 1440; state.day++; }
+  if(state.scenarioTicks > 0){
+    state.scenarioTicks--;
+    if(state.scenarioTicks === 0 && state.scenario !== "feederfault"){
+      logEvent("Scenario ended: " + state.scenario + ". Returning to normal simulated operation.");
+      state.scenario = null;
+    }
+  }
+  // FLISR sequence: 0 none, 1 fault present, 2 isolated, 3 restored via tie, then clear
+  if(state.flisrStage > 0){
+    state.flisrTicks--;
+    if(state.flisrTicks <= 0){
+      if(state.flisrStage === 1){
+        state.flisrStage = 2; state.flisrTicks = 4;
+        logEvent("FLISR: fault located on Feeder F3, sectionaliser opened — faulted segment isolated.");
+        logAudit("FLISR isolation executed (pre-approved protection logic, simulated).");
+      } else if(state.flisrStage === 2){
+        state.flisrStage = 3; state.flisrTicks = 5;
+        logEvent("FLISR: healthy F3 load restored via tie switch to Feeder F2. Supply restored to unaffected customers.");
+      } else if(state.flisrStage === 3){
+        state.flisrStage = 0; state.scenario = null; state.scenarioTicks = 0;
+        logEvent("FLISR complete: Feeder F3 repaired and returned to normal configuration (simulated).");
+        raiseAlert("informational","flisrdone","Feeder F3 restored to normal configuration after FLISR sequence.","Review incident record and protection settings.");
+      }
+    }
+  }
+  var mods = scenarioMods();
   var h = hourOfDay();
   state.cloud = clamp(state.cloud + noise(0.05), 0, 0.95);
-  state.windKw = clamp(state.windKw + noise(4) + (expectedWind(h)-state.windKw)*0.05, 4, 115);
+  var effCloud = clamp(state.cloud + mods.cloudBoost, 0, 0.98);
+  state.windKw = clamp(state.windKw + noise(4) + (expectedWind(h)*mods.windFactor - state.windKw)*0.08, 2, 115);
   state.tempC = clamp(24 + 7*Math.sin((h-9)*Math.PI/12) + noise(0.4), 12, 42);
-  var solar = clamp(expectedSolar(h, state.cloud) + noise(4), 0, 200);
+  var solar = clamp(expectedSolar(h, effCloud) + noise(4), 0, 200);
   var wind = clamp(state.windKw + noise(2.5), 0, 120);
-  var load = clamp(expectedLoad(h) + noise(7), 120, 520);
+  var ev = clamp(expectedEv(h) + mods.evAdd + noise(2), 0, 160);
+  var flex = clamp(38 + 14*Math.sin((h-10)*Math.PI/10) + noise(2), 8, 80);
+  var load = clamp(expectedLoad(h) + mods.loadAdd + noise(7), 120, 640);
   var net = load - solar - wind;
   var batteryKw = 0, action = "hold";
   if(net < 255 && state.soc < SOC_MAX){ action = "charge"; batteryKw = Math.min(BATTERY_KW, (255-net)*0.9); }
@@ -145,11 +477,27 @@ function step(){
   var frequency = 50 + noise(0.045) - Math.max(0, gridNet-340)*0.0006;
   if(state.voltFaultTicks > 0){ voltage += 36; state.voltFaultTicks--; }
   if(state.freqFaultTicks > 0){ frequency -= 0.82; state.freqFaultTicks--; }
+  if(state.flisrStage === 1) voltage -= 26;
+  state.amiOnline = Math.round(clamp(state.amiOnline + noise(14), 12100, 12500));
+  state.latencyMs = Math.round(clamp(240 + noise(55) + (state.scenario ? 60 : 0), 110, 720));
+  state.completeness = clamp(99.7 + noise(0.22), 97.5, 100);
+  var feeders = FEEDERS.map(function(f){
+    var fLoad = load * f.share;
+    var status = "IN SERVICE", breaker = "CLOSED";
+    if(f.id === "F3" && state.flisrStage === 1){ status = "FAULT"; breaker = "TRIPPED"; }
+    if(f.id === "F3" && state.flisrStage === 2){ status = "ISOLATED"; breaker = "OPEN"; fLoad = 0; }
+    if(f.id === "F3" && state.flisrStage === 3){ status = "RESTORED VIA TIE"; breaker = "CLOSED (TIE)"; }
+    if(f.id === "F2" && (state.flisrStage === 2 || state.flisrStage === 3)){ fLoad += load * 0.23 * 0.72; }
+    return { id:f.id, name:f.name, load:fLoad, capacity:f.capacity,
+      loading: f.capacity ? fLoad/f.capacity*100 : 0,
+      voltage: voltage + f.vOffset + noise(1.2), breaker:breaker, status:status };
+  });
   var reading = { time: fmtTime(state.simMinutes), hour: h, solar: solar, wind: wind,
-    load: load, net: net, gridNet: gridNet,
+    load: load, net: net, gridNet: gridNet, ev: ev, flex: flex,
     renewableShare: clamp((solar+wind)/load*100, 0, 100),
     soc: state.soc, voltage: voltage, frequency: frequency,
-    temp: state.tempC, cloud: state.cloud, batteryKw: batteryKw, action: action };
+    temp: state.tempC, cloud: effCloud, batteryKw: batteryKw, action: action,
+    feeders: feeders };
   state.history.push(reading);
   if(state.history.length > 240) state.history.shift();
   detect(reading);
@@ -161,11 +509,12 @@ function raiseAlert(level, key, message, recommendation){
   state.lastAlertKey[key] = now;
   state.alerts.unshift({level: level, message: message, recommendation: recommendation, time: fmtTime(state.simMinutes)});
   state.alerts = state.alerts.slice(0, 6);
+  logEvent(level.toUpperCase() + " alert: " + message);
   if(level !== "informational"){
     state.incidentSeq++;
     state.incidents.unshift({ id: "INC-" + ("00"+state.incidentSeq).slice(-3), severity: level,
       title: message, action: recommendation, status: "open", time: fmtTime(state.simMinutes) });
-    state.incidents = state.incidents.slice(0, 6);
+    state.incidents = state.incidents.slice(0, 8);
   }
 }
 function detect(r){
@@ -184,7 +533,13 @@ function detect(r){
     "Charge battery or curtail renewable export after operator approval."); }
   if(r.net > 390){ anomalous = true; raiseAlert("warning","peak",
     "High net load: "+r.net.toFixed(0)+" kW at "+r.time+".",
-    "Battery discharge recommended to shave the peak; operator approval required."); }
+    "Battery discharge and demand response recommended to shave the peak; operator approval required."); }
+  r.feeders.forEach(function(f){
+    if(f.loading > 95 && f.status === "IN SERVICE"){ anomalous = true;
+      raiseAlert("warning","congestion"+f.id,
+        "Feeder "+f.id+" loading "+f.loading.toFixed(0)+"% of capacity (congestion risk).",
+        "Rebalance load across feeders / dispatch DER support after operator approval."); }
+  });
   if(r.renewableShare < 15){ raiseAlert("informational","lowren",
     "Renewables are supplying only "+r.renewableShare.toFixed(1)+"% of load.",
     "Expect higher net load; verify storage availability."); }
@@ -194,12 +549,13 @@ function detect(r){
   if(anomalous) state.anomalyCount++;
 }
 function forecast24(){
+  var mods = scenarioMods();
   var rows = [], startHour = Math.ceil(hourOfDay());
   for(var i=0;i<24;i++){
     var h = (startHour + i) % 24;
-    var solar = expectedSolar(h, state.cloud);
-    var wind = expectedWind(h);
-    var load = expectedLoad(h);
+    var solar = expectedSolar(h, clamp(state.cloud + mods.cloudBoost, 0, 0.98));
+    var wind = expectedWind(h) * mods.windFactor;
+    var load = expectedLoad(h) + mods.loadAdd;
     rows.push({hour:h, time:fmtTime(h*60), net: load - solar - wind});
   }
   var sorted = rows.map(function(r){return r.net;}).sort(function(a,b){return a-b;});
@@ -235,8 +591,8 @@ function drawChart(canvas, series, colors){
   ctx.font = "11px system-ui, Arial"; ctx.textAlign = "right";
   for(var g=0; g<5; g++){
     var v = lo + (hi-lo)*g/4, y = Y(v);
-    ctx.strokeStyle = "#E3D3B4"; ctx.beginPath(); ctx.moveTo(L,y); ctx.lineTo(W-R,y); ctx.stroke();
-    ctx.fillStyle = "#7A6A55"; ctx.fillText(v.toFixed(0), L-6, y+4);
+    ctx.strokeStyle = "#2a3648"; ctx.beginPath(); ctx.moveTo(L,y); ctx.lineTo(W-R,y); ctx.stroke();
+    ctx.fillStyle = "#9aa5b5"; ctx.fillText(v.toFixed(0), L-6, y+4);
   }
   series.forEach(function(s, idx){
     ctx.strokeStyle = colors[idx]; ctx.lineWidth = 2.2; ctx.lineJoin = "round"; ctx.beginPath();
@@ -244,36 +600,128 @@ function drawChart(canvas, series, colors){
     ctx.stroke();
   });
 }
-function card(label, value, sub, bad){
-  return '<div class="card'+(bad?" bad":"")+'"><span>'+label+'</span><b>'+value+'</b><small>'+(sub||"")+'</small></div>';
+function card(label, value, sub, cls){
+  return '<div class="card'+(cls?" "+cls:"")+'"><span>'+label+'</span><b>'+value+'</b><small>'+(sub||"")+'</small></div>';
+}
+function kv(label, value, cls){
+  return '<table><tr><td>'+label+'</td><td class="'+(cls||"")+'"><b>'+value+'</b></td></tr></table>';
+}
+function statusClass(s){
+  if(s === "IN SERVICE" || s === "ONLINE" || s === "HEALTHY" || s === "ENABLED" || s === "CLOSED") return "ok";
+  if(s.indexOf("FAULT") >= 0 || s.indexOf("TRIPPED") >= 0 || s === "CRITICAL") return "bad-t";
+  return "warn-t";
 }
 function render(r, fc){
+  var gridBad = r.voltage > 420 || r.voltage < 380 || r.frequency < 49.5 || state.flisrStage === 1;
+  var gridWarn = !gridBad && (r.net > 390 || r.frequency > 50.5 || state.scenario);
+  var gs = document.getElementById("gridStatus");
+  gs.textContent = gridBad ? "ALARM" : (gridWarn ? "WATCH" : "NORMAL");
+  gs.className = gridBad ? "bad-t" : (gridWarn ? "warn-t" : "ok");
   document.getElementById("clock").textContent =
     "Simulated time: Day " + state.day + " · " + r.time + " · " + r.temp.toFixed(1) + " °C · cloud " + Math.round(r.cloud*100) + "%";
+  document.getElementById("scenarioLabel").textContent = state.scenario
+    ? "Active scenario: " + state.scenario + (state.flisrStage ? " (FLISR stage " + state.flisrStage + "/3)" : " (" + state.scenarioTicks + " ticks left)")
+    : "No scenario active.";
   document.getElementById("cards").innerHTML =
-    card("Solar", r.solar.toFixed(1)+" kW") +
-    card("Wind", r.wind.toFixed(1)+" kW") +
-    card("Load", r.load.toFixed(1)+" kW") +
+    card("Solar", r.solar.toFixed(1)+" kW", "PV plant output") +
+    card("Wind", r.wind.toFixed(1)+" kW", "wind farm output") +
+    card("Load", r.load.toFixed(1)+" kW", "total demand") +
     card("Net load", r.net.toFixed(1)+" kW", "load - solar - wind") +
-    card("Renewable share", r.renewableShare.toFixed(1)+" %") +
+    card("Grid import", r.gridNet.toFixed(1)+" kW", r.gridNet < 0 ? "exporting (reverse flow)" : "from utility grid", r.gridNet < 0 ? "warn" : "") +
+    card("Renewable share", r.renewableShare.toFixed(1)+" %", "of current load") +
     card("Battery SoC", r.soc.toFixed(1)+" %", r.action+" "+Math.abs(r.batteryKw).toFixed(0)+" kW") +
-    card("Voltage", r.voltage.toFixed(1)+" V", "limits 380-420", r.voltage>420||r.voltage<380) +
-    card("Frequency", r.frequency.toFixed(2)+" Hz", "limits 49.5-50.5", r.frequency<49.5||r.frequency>50.5) +
-    card("Forecast MAE", "25.92 kW", "R² 0.851") +
+    card("EV charging", r.ev.toFixed(1)+" kW", "flexible load") +
+    card("Voltage", r.voltage.toFixed(1)+" V", "limits 380-420", (r.voltage>420||r.voltage<380) ? "bad" : "") +
+    card("Frequency", r.frequency.toFixed(2)+" Hz", "limits 49.5-50.5", (r.frequency<49.5||r.frequency>50.5) ? "bad" : "") +
+    card("Forecast MAE", "25.92 kW", "R² 0.851 offline") +
     card("Anomalies", state.anomalyCount, "this session") +
     card("Peak shaved", (fc.peakBefore-fc.peakAfter).toFixed(1)+" kW",
-         fc.peakBefore.toFixed(0)+" → "+fc.peakAfter.toFixed(0)+" kW");
+         fc.peakBefore.toFixed(0)+" → "+fc.peakAfter.toFixed(0)+" kW forecast");
   var hist = state.history.slice(-160);
   drawChart(document.getElementById("liveChart"), [
     {values: hist.map(function(x){return x.load;})},
     {values: hist.map(function(x){return x.solar;})},
     {values: hist.map(function(x){return x.wind;})},
     {values: hist.map(function(x){return x.net;})}
-  ], ["#493629","#E6A100","#3E6B8C","#B3261E"]);
+  ], ["#F4EBDD","#fbbf24","#60a5fa","#f87171"]);
   drawChart(document.getElementById("fcChart"), [
     {values: fc.rows.map(function(x){return x.net;})},
     {values: fc.rows.map(function(x){return x.gridNet;})}
-  ], ["#B3261E","#73785B"]);
+  ], ["#f87171","#9aa87c"]);
+  // topology
+  document.getElementById("topoImport").textContent = r.gridNet.toFixed(0) + " kW";
+  document.getElementById("topoSubV").textContent = r.voltage.toFixed(1) + " V";
+  document.getElementById("topoSubF").textContent = r.frequency.toFixed(2) + " Hz";
+  document.getElementById("topoSolar").textContent = r.solar.toFixed(1) + " kW / 185 kWp";
+  document.getElementById("topoWind").textContent = r.wind.toFixed(1) + " kW / 120 kW";
+  document.getElementById("topoBatt").textContent = r.action + " " + Math.abs(r.batteryKw).toFixed(0) + " kW · SoC " + r.soc.toFixed(0) + "%";
+  document.getElementById("topoEv").textContent = r.ev.toFixed(1) + " kW charging";
+  document.getElementById("topoFlex").textContent = r.flex.toFixed(1) + " kW flexible";
+  r.feeders.forEach(function(f){
+    document.getElementById("topo"+f.id).textContent =
+      f.load.toFixed(0)+" kW · "+f.loading.toFixed(0)+"% · "+f.voltage.toFixed(0)+" V · "+f.status;
+    var col = f.status === "FAULT" ? "#f87171" : (f.status === "IN SERVICE" ? (f.loading > 95 ? "#fbbf24" : "#4ade80") : "#fbbf24");
+    document.getElementById("line"+f.id).setAttribute("stroke", col);
+    document.getElementById("brk"+f.id).setAttribute("fill", col);
+  });
+  document.getElementById("feederTable").innerHTML =
+    "<tr><th>Feeder</th><th>Load kW</th><th>Capacity kW</th><th>Loading</th><th>Voltage V</th><th>Breaker</th><th>Status</th></tr>" +
+    r.feeders.map(function(f){
+      var barCls = f.loading > 100 ? "over" : (f.loading > 85 ? "hot" : "");
+      return "<tr><td>"+f.id+" · "+f.name+"</td><td>"+f.load.toFixed(1)+"</td><td>"+f.capacity+"</td>"+
+        '<td><div class="bar" role="img" aria-label="Loading '+f.loading.toFixed(0)+' percent"><i class="'+barCls+'" style="width:'+clamp(f.loading,0,100)+'%"></i></div> '+f.loading.toFixed(0)+"%</td>"+
+        "<td>"+f.voltage.toFixed(1)+"</td><td>"+f.breaker+'</td><td class="status '+statusClass(f.status)+'">'+f.status+"</td></tr>";
+    }).join("");
+  // DER fleet
+  var der = [
+    ["Solar PV plant","Generation","185 kWp",r.solar,r.solar/185*100,r.solar>2?"GENERATING":"NIGHT / LOW","ONLINE"],
+    ["Wind farm","Generation","120 kW",r.wind,r.wind/120*100,"GENERATING","ONLINE"],
+    ["Battery BESS","Storage","500 kWh / 150 kW",Math.abs(r.batteryKw),Math.abs(r.batteryKw)/150*100,r.action.toUpperCase()+" · SoC "+r.soc.toFixed(0)+"%","ONLINE"],
+    ["EV chargers","Flexible load / V2G-ready","160 kW",r.ev,r.ev/160*100,"SMART CHARGING","ONLINE"],
+    ["Flexible load (DR)","Demand response","80 kW",r.flex,r.flex/80*100,"AVAILABLE FOR DR","ONLINE"]
+  ];
+  document.getElementById("derTable").innerHTML =
+    "<tr><th>Resource</th><th>Type</th><th>Capacity</th><th>Output now</th><th>Utilisation</th><th>Mode</th><th>Status</th></tr>" +
+    der.map(function(d){
+      return "<tr><td>"+d[0]+"</td><td>"+d[1]+"</td><td>"+d[2]+"</td><td>"+d[3].toFixed(1)+" kW</td>"+
+        '<td><div class="bar"><i style="width:'+clamp(d[4],0,100)+'%"></i></div> '+d[4].toFixed(0)+"%</td>"+
+        "<td>"+d[5]+'</td><td class="status ok">'+d[6]+"</td></tr>";
+    }).join("");
+  // telemetry panels
+  var angle = (-18 + (r.gridNet-260)*0.05 + noise(0.6));
+  document.getElementById("pmuPanel").innerHTML =
+    kv("Frequency", r.frequency.toFixed(3)+" Hz", (r.frequency<49.5||r.frequency>50.5)?"bad-t":"ok") +
+    kv("Voltage phasor", r.voltage.toFixed(1)+" V ∠ "+angle.toFixed(1)+"°") +
+    kv("ROCOF", (noise(0.02)).toFixed(3)+" Hz/s") +
+    kv("Stream rate", "50 frames/s (simulated)") +
+    kv("Time sync", "GPS / PTP locked (simulated)", "ok");
+  document.getElementById("scadaPanel").innerHTML =
+    kv("Poll cycle", "2 s (simulated)") +
+    kv("RTUs online", (state.flisrStage===1 ? "23 / 24" : "24 / 24"), state.flisrStage===1?"warn-t":"ok") +
+    kv("Breakers closed", r.feeders.filter(function(f){return f.breaker.indexOf("CLOSED")>=0;}).length+" / 4 feeders") +
+    kv("Ingestion latency", state.latencyMs+" ms", state.latencyMs>500?"warn-t":"ok") +
+    kv("Protocol", "IEC 61850 / DNP3 (design)");
+  document.getElementById("amiPanel").innerHTML =
+    kv("Meters online", state.amiOnline.toLocaleString()+" / 12,500") +
+    kv("Data completeness", state.completeness.toFixed(1)+" %", state.completeness<98.5?"warn-t":"ok") +
+    kv("Interval reads", "15-min (simulated)") +
+    kv("Last collection", r.time+" (simulated)") +
+    kv("Two-way comms", "ENABLED (simulated)", "ok");
+  // architecture layers
+  var layers = [
+    ["Physical & Edge","Solar, wind, battery, EV, meters, sensors, PMUs", 99.2],
+    ["Data Acquisition","SCADA, IoT gateways, smart-meter APIs, MQTT / OPC UA", 98.7],
+    ["Data Management","Validation, cleaning, stream processing, time-series storage", state.completeness],
+    ["AI & Intelligence","Renewable forecasting, load prediction, anomaly detection", 97.9],
+    ["DER Orchestration & Optimisation","Battery scheduling, load balancing, stability recommendations", 98.4],
+    ["Operations, Security & Visualisation","Dashboards, alerts, RBAC access control, audit logs", 99.5]
+  ];
+  document.getElementById("layersPanel").innerHTML = layers.map(function(l,i){
+    var health = clamp(l[2] + noise(0.25), 90, 100);
+    return '<div class="layer"><div class="num">'+(i+1)+'</div><div><b>'+l[0]+'</b><p>'+l[1]+'</p></div>'+
+      '<div class="health"><span class="status '+(health>97?"ok":"warn-t")+'">'+(health>97?"HEALTHY":"DEGRADED")+'</span><br><small class="note">'+health.toFixed(1)+'%</small></div></div>';
+  }).join("");
+  // alerts & incidents
   document.getElementById("alerts").innerHTML = state.alerts.length
     ? state.alerts.map(function(a){
         return '<div class="alert '+a.level+'"><b>'+a.level.toUpperCase()+'</b> — '+a.message+
@@ -281,20 +729,78 @@ function render(r, fc){
     : '<div class="alert">No active alerts. Grid operating within limits.</div>';
   document.getElementById("incidents").innerHTML = state.incidents.length
     ? state.incidents.map(function(i){
+        var acked = i.status === "acknowledged";
         return '<div class="alert '+i.severity+'"><b>'+i.id+' · '+i.severity.toUpperCase()+'</b> — '+i.title+
-               '<br><small>'+i.action+' Status: '+i.status+'.</small></div>'; }).join("")
+               '<br><small>'+i.action+' Status: '+i.status+'.</small>'+
+               '<button type="button" data-ack="'+i.id+'" '+(acked?"disabled":"")+'>'+(acked?"Acknowledged":"Acknowledge")+'</button></div>'; }).join("")
     : '<div class="alert">No open incidents.</div>';
+  // balance + dispatch
+  var supply = r.solar + r.wind + (r.batteryKw < 0 ? -r.batteryKw : 0) + Math.max(0, r.gridNet);
+  var balance = (r.solar + r.wind) - r.load;
+  document.getElementById("balanceCards").innerHTML =
+    card("Renewable supply", (r.solar+r.wind).toFixed(1)+" kW", "solar + wind") +
+    card("Demand", r.load.toFixed(1)+" kW", "incl. EV "+r.ev.toFixed(0)+" kW") +
+    card("Energy balance", (balance>=0?"+":"")+balance.toFixed(1)+" kW", balance>=0?"surplus — charge / export":"deficit — battery / import", balance<-260?"warn":"") +
+    card("Demand response", r.flex.toFixed(1)+" kW", "flexible load available") +
+    card("Forecast peak", fc.peakBefore.toFixed(1)+" kW", "next 24 h net load") +
+    card("Peak after dispatch", fc.peakAfter.toFixed(1)+" kW", "with battery schedule");
   var pct = fc.peakBefore > 0 ? (fc.peakBefore-fc.peakAfter)/fc.peakBefore*100 : 0;
   document.getElementById("dispatchSummary").textContent =
     "Battery "+BATTERY_KWH+" kWh / "+BATTERY_KW+" kW: forecast peak "+fc.peakBefore.toFixed(1)+" → "+
     fc.peakAfter.toFixed(1)+" kW (-"+pct.toFixed(1)+"%), charged "+fc.charged.toFixed(0)+
     " kWh, discharged "+fc.discharged.toFixed(0)+" kWh over the next 24 hours. Operator approval required before dispatch.";
-  var rows = fc.rows.map(function(x){
-    return "<tr><td>"+x.time+"</td><td>"+x.net.toFixed(1)+"</td><td>"+x.batteryKw.toFixed(1)+
-      '</td><td class="'+x.action+'">'+x.action+"</td><td>"+x.gridNet.toFixed(1)+"</td><td>"+x.soc.toFixed(1)+"</td></tr>";
-  }).join("");
   document.getElementById("dispatchTable").innerHTML =
-    "<tr><th>Time</th><th>Forecast net load</th><th>Battery kW</th><th>Action</th><th>Grid net load</th><th>SoC %</th></tr>" + rows;
+    "<tr><th>Time</th><th>Forecast net load</th><th>Battery kW</th><th>Action</th><th>Grid net load</th><th>SoC %</th></tr>" +
+    fc.rows.map(function(x){
+      return "<tr><td>"+x.time+"</td><td>"+x.net.toFixed(1)+"</td><td>"+x.batteryKw.toFixed(1)+
+        '</td><td class="'+x.action+'">'+x.action+"</td><td>"+x.gridNet.toFixed(1)+"</td><td>"+x.soc.toFixed(1)+"</td></tr>";
+    }).join("");
+  // stability
+  document.getElementById("voltVal").textContent = r.voltage.toFixed(1)+" V";
+  document.getElementById("freqVal").textContent = r.frequency.toFixed(2)+" Hz";
+  document.getElementById("voltNeedle").style.left = clamp((r.voltage-350)/(450-350)*100,0,100)+"%";
+  document.getElementById("freqNeedle").style.left = clamp((r.frequency-48.8)/(51.2-48.8)*100,0,100)+"%";
+  var maxLoading = Math.max.apply(null, r.feeders.map(function(f){return f.loading;}));
+  var vPen = Math.abs(r.voltage-400)/20*22, fPen = Math.abs(r.frequency-50)/0.5*26;
+  var lPen = Math.max(0, maxLoading-80)*0.7, bPen = Math.max(0, r.net-340)*0.05;
+  var index = clamp(100 - vPen - fPen - lPen - bPen, 0, 100);
+  var idxEl = document.getElementById("stabilityIndex");
+  idxEl.textContent = index.toFixed(0)+" / 100";
+  idxEl.style.color = index > 80 ? "var(--green)" : (index > 55 ? "var(--amber)" : "var(--red)");
+  document.getElementById("stabilityFactors").innerHTML =
+    kv("Voltage deviation", (r.voltage-400>=0?"+":"")+(r.voltage-400).toFixed(1)+" V ("+((r.voltage-400)/400*100).toFixed(2)+"%)") +
+    kv("Frequency deviation", (r.frequency-50>=0?"+":"")+(r.frequency-50).toFixed(3)+" Hz") +
+    kv("Highest feeder loading", maxLoading.toFixed(0)+" %", maxLoading>95?"bad-t":(maxLoading>85?"warn-t":"ok")) +
+    kv("Power balance", (balance>=0?"+":"")+balance.toFixed(1)+" kW");
+  document.getElementById("stabilityNote").textContent = gridBad
+    ? "Abnormal condition detected. Platform recommends corrective action; authorised operator approval required before switching or dispatch."
+    : "Grid within acceptable operating limits. Monitoring continues; recommendations are prepared ahead of forecast peaks.";
+  // sysops
+  var uptimeMin = state.ticks * 5 * state.speed;
+  document.getElementById("sysopsCards").innerHTML =
+    card("Service availability", "99.95 %", "simulated, 30-day") +
+    card("Data completeness", state.completeness.toFixed(1)+" %", "valid / expected records") +
+    card("Ingestion latency", state.latencyMs+" ms", "field to platform") +
+    card("API response", Math.round(clamp(95+noise(25),40,320))+" ms", "p95 simulated") +
+    card("Detection accuracy", "94.2 %", "simulated evaluation") +
+    card("MTTR", "18 min", "mean time to recovery") +
+    card("DER availability", "97.8 %", "fleet ready") +
+    card("Session uptime", Math.floor(uptimeMin/60)+"h "+Math.floor(uptimeMin%60)+"m", "simulated clock") +
+    card("CPU / Memory", Math.round(clamp(38+noise(7),12,88))+"% / "+Math.round(clamp(54+noise(5),25,90))+"%", "platform services");
+  // security
+  document.getElementById("securityPanel").innerHTML =
+    kv("Authentication (MFA)", "ENABLED (simulated)", "ok") +
+    kv("Access control (RBAC)", "Operator / Engineer / Viewer roles", "ok") +
+    kv("Transport encryption", "TLS 1.3 (design)", "ok") +
+    kv("OT / IT segmentation", "ENFORCED (simulated)", "ok") +
+    kv("Device authentication", "Certificates (IEC 62351 design)", "ok") +
+    kv("Audit logging", "ACTIVE — "+state.audit.length+" recent entries", "ok") +
+    kv("Backups", "Last successful: simulated daily", "ok") +
+    kv("Security incidents", "0 open (simulated)", "ok");
+  document.getElementById("auditLog").innerHTML = state.audit.map(function(a){
+    return "<li><time>"+a.t+"</time>"+a.msg+"</li>"; }).join("");
+  document.getElementById("eventLog").innerHTML = state.events.map(function(e){
+    return "<li><time>"+e.t+"</time>"+e.msg+"</li>"; }).join("");
 }
 function tick(){
   if(!state.running) return;
@@ -302,33 +808,87 @@ function tick(){
   render(r, forecast24());
 }
 function tickOnce(){ var r = step(); render(r, forecast24()); }
+function startScenario(name, ticks, label){
+  state.scenario = name; state.scenarioTicks = ticks;
+  logEvent("Scenario started: " + label + " (synthetic test).");
+  logAudit("Operator started scenario test: " + label + " (simulated).");
+  if(!state.running) tickOnce();
+}
 document.getElementById("pauseBtn").addEventListener("click", function(){
   state.running = !state.running;
   this.textContent = state.running ? "Pause" : "Resume";
-  document.getElementById("liveDot").className = "live-dot" + (state.running ? "" : " paused");
+  document.getElementById("liveDot").className = "dot" + (state.running ? "" : " paused");
   document.getElementById("liveLabel").textContent = state.running ? "Live" : "Paused";
+  logAudit("Operator " + (state.running ? "resumed" : "paused") + " the simulation (simulated).");
 });
 document.getElementById("speedSel").addEventListener("change", function(){
   state.speed = parseInt(this.value, 10) || 1;
 });
 document.getElementById("voltBtn").addEventListener("click", function(){
   state.voltFaultTicks = 12;
+  logEvent("Voltage fault injected by operator (test).");
   if(!state.running) tickOnce();
 });
 document.getElementById("freqBtn").addEventListener("click", function(){
   state.freqFaultTicks = 12;
+  logEvent("Frequency dip injected by operator (test).");
   if(!state.running) tickOnce();
+});
+document.getElementById("scCloud").addEventListener("click", function(){ startScenario("cloudy", 36, "cloudy day — solar output reduced"); });
+document.getElementById("scWind").addEventListener("click", function(){ startScenario("winddrop", 36, "wind drop — wind output at 25%"); });
+document.getElementById("scPeak").addEventListener("click", function(){ startScenario("peak", 36, "peak demand — load +95 kW"); });
+document.getElementById("scEv").addEventListener("click", function(){ startScenario("evsurge", 36, "EV surge — charging load +68 kW"); });
+document.getElementById("scFault").addEventListener("click", function(){
+  if(state.flisrStage > 0) return;
+  state.scenario = "feederfault"; state.scenarioTicks = 999;
+  state.flisrStage = 1; state.flisrTicks = 4;
+  logEvent("Feeder F3 fault detected (simulated). FLISR sequence started: fault location, isolation, service restoration.");
+  logAudit("Protection relay trip on Feeder F3 recorded (simulated).");
+  raiseAlert("critical","feederfault","Feeder F3 fault — protection trip, FLISR sequence running.","Do not reclose until FLISR isolation completes; operator supervision required.");
+  if(!state.running) tickOnce();
+});
+document.getElementById("incidents").addEventListener("click", function(ev){
+  var id = ev.target && ev.target.getAttribute ? ev.target.getAttribute("data-ack") : null;
+  if(!id) return;
+  state.incidents.forEach(function(i){ if(i.id === id) i.status = "acknowledged"; });
+  logAudit("Operator acknowledged incident " + id + " (simulated).");
+  logEvent("Incident " + id + " acknowledged by operator.");
+  tickOnce();
 });
 document.getElementById("resetBtn").addEventListener("click", function(){
   var speed = state.speed;
   state = freshState(); state.speed = speed;
   document.getElementById("pauseBtn").textContent = "Pause";
-  document.getElementById("liveDot").className = "live-dot";
+  document.getElementById("liveDot").className = "dot";
   document.getElementById("liveLabel").textContent = "Live";
   seed();
 });
+function calcUseCase(){
+  var demand = parseFloat(document.getElementById("ucDemand").value) || 0;
+  var solar = parseFloat(document.getElementById("ucSolar").value) || 0;
+  var wind = parseFloat(document.getElementById("ucWind").value) || 0;
+  var battery = parseFloat(document.getElementById("ucBattery").value) || 0;
+  var renewable = solar + wind;
+  var netDemand = demand - renewable;
+  var remaining = netDemand - battery;
+  var share = demand > 0 ? renewable/demand*100 : 0;
+  document.getElementById("ucOut").innerHTML =
+    "Renewable generation = " + solar.toFixed(0) + " + " + wind.toFixed(0) + " = <b>" + renewable.toFixed(0) + " MW</b> (" + share.toFixed(0) + "% of demand)<br>" +
+    "Net demand = " + demand.toFixed(0) + " − " + renewable.toFixed(0) + " = <b>" + netDemand.toFixed(0) + " MW</b><br>" +
+    "After battery discharge = " + netDemand.toFixed(0) + " − " + battery.toFixed(0) + " = <b>" + remaining.toFixed(0) + " MW</b> " +
+    (remaining > 0 ? "remaining requirement from grid generation / import." :
+     remaining < 0 ? "surplus — charge storage, flexible load or export (watch reverse power flow)." :
+     "perfectly balanced.");
+}
+["ucDemand","ucSolar","ucWind","ucBattery"].forEach(function(id){
+  document.getElementById(id).addEventListener("input", calcUseCase);
+});
 function seed(){
+  logEvent("Control center initialised on synthetic data. Monitoring feeders F1–F4 and DER fleet.");
+  logAudit("Operator session started with MFA + RBAC (simulated).");
+  logAudit("Audit logging active; critical actions require operator approval.");
   for(var i=0;i<60;i++) step();
+  calcUseCase();
   tickOnce();
 }
 seed();
