@@ -474,7 +474,7 @@ function freshState(){
     anomalyCount: 0, incidentSeq: 0, history: [], alerts: [], incidents: [],
     lastAlertKey: {}, events: [], audit: [], ticks: 0,
     scenarios: {}, flisrStage: 0, flisrTicks: 0, approvalSeq: 1, approvalStatus: 'pending',
-    amiOnline: 478, latencyMs: 240, completeness: 99.7 };
+    amiOnline: 478, completeness: 99.7 };
 }
 state = freshState();
 function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
@@ -630,7 +630,6 @@ function step(){
   if(state.freqFaultTicks > 0){ frequency -= 0.82; state.freqFaultTicks--; }
   if(state.flisrStage === 1) voltage -= 26;
   state.amiOnline = Math.round(clamp(state.amiOnline + noise(2), 460, 486));
-  state.latencyMs = Math.round(clamp(240 + noise(55) + (activeScenarios().length ? 60 : 0), 110, 720));
   state.completeness = clamp(99.7 + noise(0.22), 97.5, 100);
   var feeders = FEEDERS.map(function(f){
     var fLoad = load * f.share;
@@ -888,7 +887,7 @@ function render(r, fc){
     kv("Protocol", "IEC 61850 / DNP3 (design)");
   document.getElementById("amiPanel").innerHTML =
     kv("Meters online", state.amiOnline+" / 486 (microgrid scale, simulated)") +
-    kv("Data completeness", state.completeness.toFixed(1)+" %", state.completeness<98.5?"warn-t":"ok") +
+    kv("Data completeness (simulated)", state.completeness.toFixed(1)+" %", state.completeness<98.5?"warn-t":"ok") +
     kv("Interval reads", "15-min (simulated)") +
     kv("Last collection", r.time+" (simulated)") +
     kv("Two-way comms", "ENABLED (simulated)", "ok");
@@ -898,7 +897,7 @@ function render(r, fc){
     ["Data Acquisition","CSV ingestion implemented; SCADA / MQTT / OPC UA are design reference","Implemented + Design"],
     ["Data Management","Validation, cleaning, de-duplication, lag/rolling features (src/pipeline.py)","Implemented"],
     ["AI & Intelligence","Random Forest forecasting + Isolation Forest anomaly detection (offline)","Implemented"],
-    ["DER Orchestration & Optimisation","Rule-based battery dispatch, approval-gated in this demo","Implemented"],
+    ["DER Orchestration & Rule-Based Dispatch","Rule-based battery dispatch, approval-gated in this demo","Implemented"],
     ["Operations, Security & Visualisation","Dashboard, alerts, approval gate, in-memory audit log (RBAC planned)","Implemented + Design"]
   ];
   document.getElementById("layersPanel").innerHTML = layers.map(function(l,i){

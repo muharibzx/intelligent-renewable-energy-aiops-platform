@@ -11,7 +11,7 @@ proposed in the presentation and records the engineering decisions.
 | 2 | Data acquisition | CSV ingestion in `src/pipeline.load_data()` (sample file in `data/`). Production equivalent: SCADA / MQTT / OPC UA feeds into the same schema. |
 | 3 | Data management | `src/pipeline.clean_data()` + `add_features()`: schema validation, de-duplication, physical sanity clips, interpolation of missing readings, lag/rolling features, net-load target. |
 | 4 | AI & intelligence | `src/forecast.py` (Random Forest net-load forecasting, MAE/RMSE/R²) and `src/anomaly.py` (Isolation Forest + engineering-limit rules). |
-| 5 | DER orchestration & optimisation | Implemented rule-based battery dispatch in `src/battery.py` — one policy everywhere (charge below median forecast net load, discharge above the 75th percentile, clipped by 150 kW / SoC 20–90% / efficiency) — plus alert recommendations in `src/alerts.py`. The dashboard executes dispatch only after operator approval; LP/MIP/MPC optimisation is design-reference future work. |
+| 5 | DER orchestration & rule-based dispatch | Implemented rule-based battery dispatch in `src/battery.py` — one policy everywhere (charge below median forecast net load, discharge above the 75th percentile, clipped by 150 kW / SoC 20–90% / efficiency) — plus alert recommendations in `src/alerts.py`. The dashboard executes dispatch only after operator approval; LP/MIP/MPC optimisation is design-reference future work. |
 | 6 | Operations, security & visualisation | FastAPI dashboard/API (`src/app.py`), Docker deployment, env-based configuration, health check. Production hardening (RBAC, MFA, TLS, audit logs) is listed under limitations. |
 
 ## Data flow

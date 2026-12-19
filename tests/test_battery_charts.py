@@ -1,4 +1,4 @@
-"""Tests for battery dispatch optimisation and SVG chart generation."""
+"""Tests for rule-based battery dispatch and SVG chart generation."""
 import pytest
 
 from src.battery import BatterySpec, optimise_dispatch

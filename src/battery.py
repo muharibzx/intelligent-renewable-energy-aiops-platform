@@ -1,4 +1,4 @@
-"""Battery dispatch optimisation (peak shaving / valley filling).
+"""Rule-based battery dispatch (peak shaving / valley filling).
 
 Given the next-hours net-load forecast, schedule battery charge/discharge
 so the grid sees a flatter net load: charge when forecast net load is low

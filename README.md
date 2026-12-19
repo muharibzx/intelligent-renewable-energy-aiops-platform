@@ -3,7 +3,7 @@
 [![CI](https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-dashboard%20%2B%20API-009688)
-![Tests](https://img.shields.io/badge/tests-33%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-35%20passed-brightgreen)
 ![Data](https://img.shields.io/badge/data-synthetic%20(demo)-orange)
 
 **Prepared by: Muhammad Ibrahim** — EduQual Level 6, Diploma in Artificial
@@ -29,8 +29,8 @@ operator alerts, served through a dashboard and JSON API.
 | Data acquisition & processing pipeline | `src/pipeline.py` — CSV load, validation, de-duplication, missing-value repair, feature engineering, chronological split |
 | AI forecasting & predictive analytics | `src/forecast.py` — scikit-learn Random Forest net-load forecast, MAE/RMSE/R², 24-hour recursive forecast |
 | Anomaly detection & intelligent alerts | `src/anomaly.py` — Isolation Forest + voltage/frequency engineering-limit rules; `src/alerts.py` — informational/warning/critical alerts with evidence and recommendations |
-| Battery dispatch optimisation | `src/battery.py` — charge below median net load, discharge above the 75th percentile (peak reserve), clipped by power/SoC/efficiency; operator approval required |
-| Monitoring dashboard & API | `src/app.py` + `src/dashboard.html` — FastAPI dashboard with live SVG charts at `/`, JSON API, OpenAPI docs at `/api/docs` |
+| Rule-based battery dispatch | `src/battery.py` — charge below median net load, discharge above the 75th percentile (peak reserve), clipped by power/SoC/efficiency; operator approval required |
+| Monitoring dashboard & API | `src/app.py` serves the professional control center (`docs/index.html`) at `/`, JSON API, OpenAPI docs at `/api/docs`; `src/dashboard.html` is a legacy fallback only used if `docs/index.html` is missing, and is not served normally |
 | Model evidence & incidents | `src/insights.py` — naive persistence/seasonal baselines the ML model must beat, data-quality checks, and alerts converted into trackable incident records (INC-001…) |
 | Evidence charts | `src/charts.py` — dependency-free SVG charts in `docs/assets/` |
 | SysOps / deployment | `Dockerfile`, `docker-compose.yml`, `.env.example`, health check |
@@ -46,7 +46,7 @@ flowchart TD
     A[Solar / Wind / Load / Battery / Weather telemetry<br/>synthetic CSV] --> B[Data pipeline<br/>clean, validate, repair, feature engineering]
     B --> C[Forecast model<br/>Random Forest, 24h net-load forecast]
     B --> D[Anomaly detection<br/>Isolation Forest + engineering-limit rules]
-    C --> E[Battery dispatch optimisation<br/>peak shaving / valley filling]
+    C --> E[Rule-based battery dispatch<br/>peak shaving / valley filling]
     C --> F[Alert engine<br/>informational / warning / critical]
     D --> F
     E --> G[FastAPI dashboard + JSON API]
@@ -73,11 +73,11 @@ src/
   forecast.py              Random Forest training, metrics, 24h forecast
   anomaly.py               Isolation Forest + engineering-limit rules
   alerts.py                intelligent alert rules
-  battery.py               battery dispatch optimisation (peak shaving)
+  battery.py               rule-based battery dispatch (peak shaving)
   charts.py                dependency-free SVG evidence charts
   insights.py            baselines, data quality, incident records
-  dashboard.html           operator dashboard UI (charts, alerts, dispatch)
-  app.py                   FastAPI dashboard + API
+  dashboard.html           legacy fallback UI (only if docs/index.html missing; not served normally)
+  app.py                   FastAPI app: serves docs/index.html control center at / + JSON API
   main.py                  end-to-end demo run (CLI)
 data/sample_grid_data.csv  generated sample dataset (30 days, hourly)
 models/metrics.json        trained-model metrics & feature importance
@@ -86,7 +86,7 @@ docs/architecture.md       architecture & standards documentation
 docs/testing-results.md    test evidence and demo run log
 docs/assets/*.svg          generated evidence charts (telemetry, forecast,
                            battery schedule)
-docs/index.html            static dashboard snapshot for GitHub Pages
+docs/index.html            professional control center (served at / by FastAPI and on GitHub Pages)
 .github/workflows/ci.yml   CI: pytest + demo smoke test (Python 3.11/3.12)
 outputs/demo_results.json  full demo output (forecast, anomalies, alerts)
 ```
@@ -124,7 +124,7 @@ Open <http://127.0.0.1:8000/> for the dashboard and
 
 | Endpoint | Returns |
 |---|---|
-| `GET /` | Operator dashboard (HTML) |
+| `GET /` | Professional control center (`docs/index.html`) |
 | `GET /api/health` | Service status |
 | `GET /api/summary` | Latest readings, model metrics, alerts |
 | `GET /api/forecast` | Next-24-hour net-load forecast |
@@ -231,5 +231,3 @@ alert thresholds and battery size (`AIOPS_NET_LOAD_ALERT_KW`,
   signals is future work.
 - No authentication on the demo API; production would add RBAC + MFA
   (ISO/IEC 27001) and audit logging.
-
-Round 3 CI trigger
