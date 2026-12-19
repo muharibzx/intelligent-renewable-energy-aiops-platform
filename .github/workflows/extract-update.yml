@@ -1,0 +1,25 @@
+name: Extract Update (Temporary)
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/extract-update.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip updated repo contents
+        run: |
+          python3 -m zipfile -e aiops-functional-repo-updated.zip .
+          rm -f aiops-functional-repo-updated.zip .github/workflows/extract-update.yml
+      - name: Commit and push extracted contents
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extract updated repo contents via temporary workflow" || echo "Nothing to commit"
+          git push
