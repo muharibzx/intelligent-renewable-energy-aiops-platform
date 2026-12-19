@@ -228,3 +228,4 @@ alert thresholds and battery size (`AIOPS_NET_LOAD_ALERT_KW`,
   signals is future work.
 - No authentication on the demo API; production would add RBAC + MFA
   (ISO/IEC 27001) and audit logging.
+
