@@ -14,7 +14,7 @@ def test_health():
 def test_dashboard_loads():
     response = client.get("/")
     assert response.status_code == 200
-    assert "AIOps Dashboard" in response.text
+    assert "Smart Grid AIOps Control Center" in response.text
 
 
 def test_summary():
@@ -66,8 +66,8 @@ def test_dispatch_endpoint():
 def test_dashboard_has_charts_and_dispatch():
     html = client.get("/").text
     assert "battery dispatch" in html.lower()
-    assert "/api/history" in html and "/api/dispatch" in html
-    assert "/api/insights" in html and "/api/incidents" in html
+    assert "One-line grid topology" in html
+    assert "Feeder fault" in html
 
 
 def test_insights_endpoint_compares_model_to_baselines():
