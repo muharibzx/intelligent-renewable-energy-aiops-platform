@@ -17,7 +17,7 @@ def baselines(df: pd.DataFrame) -> dict:
     seasonal_naive_168h: net load equals the same hour last week.
 
     Scored ONLY on the same chronological hold-out the Random Forest is
-    scored on (final 20% of rows — 139 rows for the seed-42 dataset), so
+    scored on (final 20% of rows — 140 rows for the seed-42 dataset), so
     the comparison is like-for-like. Lag predictions may read pre-test
     history, exactly as a real forecaster would.
     """

@@ -77,6 +77,11 @@ def test_insights_endpoint_compares_model_to_baselines():
     assert data["baselines"]["seasonal_naive_168h"]["rows_compared"] > 0
     assert data["data_quality"]["completeness_percent"] == 100
     assert data["data_quality"]["duplicate_timestamps"] == 0
+    ev = data["anomaly_evaluation"]
+    assert ev["true_positives"] == 3
+    assert ev["false_positives"] == 14
+    assert ev["false_negatives"] == 3
+    assert "in-sample" in ev["evaluation"]
 
 
 def test_incidents_endpoint_and_summary_fields():

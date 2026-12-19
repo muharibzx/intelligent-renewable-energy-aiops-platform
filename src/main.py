@@ -11,7 +11,8 @@ import json
 from .alerts import generate_alerts
 from .battery import BatterySpec, optimise_dispatch
 from .charts import generate_charts
-from .anomaly import anomalies_to_records, detect_anomalies
+from .anomaly import (anomalies_to_records, anomaly_evaluation,
+                      detect_anomalies)
 from .config import settings
 from .data_generator import save_sample_data
 from .forecast import forecast_next_hours, save_model, train_forecast_model
@@ -72,6 +73,7 @@ def run_demo() -> dict:
         "feature_importance": result.feature_importance,
         "forecast_next_24h": forecast,
         "anomalies": anomalies_to_records(anomalies),
+        "anomaly_evaluation": anomaly_evaluation(df, anomalies),
         "alerts": alerts,
         "baselines": baselines(df),
         "data_quality": data_quality(df),

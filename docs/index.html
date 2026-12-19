@@ -282,7 +282,7 @@ tr.executing td{background:rgba(115,120,91,.14)}tr.holdrow td{color:var(--muted)
   <h2>SCADA · micro-PMU · AMI telemetry <span class="slide">Slides 9, 12–13 · Edge &amp; data pipeline</span></h2>
   <p class="section-note">What this shows: three separate data sources. At distribution/microgrid scale these are <b>micro-PMUs</b>; frequency is the wider grid / islanded-microgrid signal, not a feeder-local value. <span class="tag sim">Simulated</span></p>
   <div class="grid three">
-    <div class="panel"><h3>Micro-PMU — phasor measurement <span class="tag sim">Simulated</span></h3><div id="pmuPanel"></div></div>
+    <div class="panel"><h3>Micro-PMU — frequency &amp; voltage magnitude <span class="tag sim">Simulated</span></h3><div id="pmuPanel"></div></div>
     <div class="panel"><h3>SCADA — supervisory control <span class="tag sim">Simulated</span></h3><div id="scadaPanel"></div></div>
     <div class="panel"><h3>AMI — smart metering <span class="tag sim">Simulated</span></h3><div id="amiPanel"></div></div>
   </div>
@@ -312,18 +312,21 @@ tr.executing td{background:rgba(115,120,91,.14)}tr.holdrow td{color:var(--muted)
     </table></div>
     <h3 style="margin-top:16px">Random Forest feature importance (real, from <code>models/metrics.json</code>)</h3>
     <div id="featureImportance"></div>
-    <p class="note"><b>Limitations:</b> synthetic seed-42 data, no real SCADA/AMI data, and beating naive baselines on our own generated data proves the pipeline works — not real-world accuracy. Weather features are simplified. 556 train / 140 test hourly rows (696 processed). Data quality: 0 missing cells, 0 duplicate timestamps, 100% complete. Automated tests: <b>33 passed</b> (CI runs pytest plus a demo smoke test on every push).</p>
+    <p class="note"><b>Limitations:</b> synthetic seed-42 data, no real SCADA/AMI data, and beating naive baselines on our own generated data proves the pipeline works — not real-world accuracy. Weather features are simplified. 556 train / 140 test hourly rows (696 processed). Data quality: 0 missing cells, 0 duplicate timestamps, 100% complete. Automated tests: <b>35 passed</b> (CI runs pytest plus a demo smoke test on every push).</p>
   </div>
 </section>
 
 <section id="alerts-sec" aria-label="Alerts and incidents">
   <h2>Anomaly detection, alerts &amp; incidents <span class="slide">Slide 15 · Intelligent alerts</span></h2>
   <p class="section-note">What this shows: limit-rule alerts live in the browser <span class="tag sim">Simulated</span>; Isolation Forest anomaly detection is in the backend repo <span class="tag impl">Implemented</span>. Acknowledge = operator reviewed it (audit-logged).</p>
-  <div class="panel"><h3>Isolation Forest evaluation — real numbers, synthetic hold-out <span class="tag impl">Implemented</span></h3>
+  <div class="panel"><h3>Isolation Forest evaluation — real numbers, in-sample (no anomaly hold-out) <span class="tag impl">Implemented</span></h3>
   <p class="note">Computed by running the repo pipeline (<code>src/anomaly.py</code>, seed 42, 696 processed rows) against the 6 deliberately injected faults in
   <code>src/data_generator.py</code> (2 over-voltage, 1 frequency dip, 1 inverter trip, 2 load spikes):
   flagged 17 · true positives 3 · false positives 14 · false negatives 3 →
   <b>precision 17.6%</b> · <b>recall 50.0%</b> · <b>F1 26.1%</b>.
+  <b>In-sample:</b> the forest is fit and scored on all 696 rows — there is no anomaly train/test split, so this is not a hold-out estimate.
+  Missed injected faults: solar inverter trip (2026-11-20 14:00, solar 4.0 kW) and both load spikes (2026-11-26 00:00 / 01:00).
+  The 14 false positives are uncalibrated forest flags on normal variation, not confirmed faults.
   Honest reading: the rule layer catches the hard voltage/frequency faults; the Isolation Forest over-flags normal variation at contamination 0.02.
   This demonstrates the detection pipeline, not production-grade tuning.</p></div>
   <h3 style="color:var(--mocha)">Active alerts</h3>
@@ -334,7 +337,7 @@ tr.executing td{background:rgba(115,120,91,.14)}tr.holdrow td{color:var(--muted)
 
 <section id="orchestration" aria-label="DER orchestration and load balancing">
   <h2>DER orchestration &amp; predictive load balancing <span class="slide">Slides 16–17 · Intelligent management</span></h2>
-  <p class="section-note">What this shows: supply vs demand and the battery schedule. Dispatch uses <b>one rule everywhere</b> — live, forecast, scenarios and backend <code>src/battery.py</code>: charge below median forecast net load (×0.95), discharge above the 75th percentile (×1.15) <span class="tag impl">Implemented</span>; LP / MIP / MPC / genetic algorithms <span class="tag design">Design reference</span>.
+  <p class="section-note">What this shows: supply vs demand and the battery schedule. Dispatch uses <b>one policy everywhere</b> — live, forecast, scenarios and backend <code>src/battery.py</code>: charge the headroom below median forecast net load, discharge the gap above the 75th percentile, gain exactly 1.0 both sides, with valley headroom reserved before the deepest valley hour so the battery does not sit full through the solar trough. Same policy, different forecast input: the browser applies it to its analytic JS profile, the API to the Random Forest forecast, so schedules differ <span class="tag impl">Implemented</span>; LP / MIP / MPC / genetic algorithms <span class="tag design">Design reference</span>.
   Battery model: 500 kWh, 150 kW, SoC window 20–90%, 92% round-trip efficiency applied on charge, identical to backend <code>src/battery.py</code>;
   power is clamped to available energy/headroom every step, so SoC can never leave the window.
   <b>Pending or rejected recommendation = battery holds; only an approved recommendation executes.</b></p>
@@ -426,7 +429,7 @@ tr.executing td{background:rgba(115,120,91,.14)}tr.holdrow td{color:var(--muted)
 <section id="evidence" aria-label="Evidence and traceability">
   <h2>Evidence &amp; traceability <span class="slide">Slides 24–25 · Evaluation &amp; conclusion</span></h2>
   <p class="section-note">What this shows: every claim mapped to the repo file and test that proves it.
-  CI: <a href="https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/actions">GitHub Actions runs</a> (pytest 33 tests + demo smoke test on every push).
+  CI: <a href="https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/actions">GitHub Actions runs</a> (pytest 35 tests + demo smoke test on every push).
   Metrics: <a href="https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/blob/main/models/metrics.json"><code>models/metrics.json</code></a> ·
   Demo output: <a href="https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/blob/main/outputs/demo_results.json"><code>outputs/demo_results.json</code></a> <span class="tag impl">Implemented</span></p>
   <div class="panel"><div class="table-wrap"><table aria-label="Evidence traceability table">
@@ -500,9 +503,10 @@ function logAudit(msg){
   state.audit = state.audit.slice(0, 50);
 }
 function expectedSolar(h, cloud){
+  // Literal src/data_generator.py formula (noise-free expected value):
+  // 340 * exp(-0.5*((hour-13)/3.4)^2) * (1 - 0.75*cloud), night ~0.
   if(h < 6 || h > 19) return 0;
-  var bell = Math.max(0, Math.sin(Math.PI * (h - 6) / 13));
-  return SOLAR_KWP * Math.pow(bell, 1.35) * (1 - 0.75*cloud); // 340 kWp, same as src/data_generator.py
+  return SOLAR_KWP * Math.exp(-0.5 * Math.pow((h - 13) / 3.4, 2)) * (1 - 0.75*cloud);
 }
 function expectedLoad(h){
   var morning = 55 * Math.exp(-Math.pow(h-8.5,2)/3.2);
@@ -510,7 +514,13 @@ function expectedLoad(h){
   var midday  = 35 * Math.exp(-Math.pow(h-13,2)/9);
   return 298 + morning + evening + midday;
 }
-function expectedWind(h){ return 52 + 18*Math.sin((h-3)*Math.PI/12); }
+function expectedWind(h){
+  // Literal src/data_generator.py formula with expected (noise-free)
+  // wind speed: ws = 5.5 + 2.2*sin(2*pi*day_index/6 + 1);
+  // wind = 190 * clip((ws/12)^2, 0, 1).
+  var ws = 5.5 + 2.2 * Math.sin(2 * Math.PI * (state.day - 1) / 6 + 1);
+  return WIND_KW * clamp(Math.pow(ws / 12, 2), 0, 1);
+}
 function expectedEv(h){
   var evening = 42 * Math.exp(-Math.pow(h-20,2)/3.5);
   var morning = 10 * Math.exp(-Math.pow(h-8,2)/2.5);
@@ -538,21 +548,26 @@ function step(){
       logEvent("Scenario ended: " + name + ".");
     }
   });
-  // FLISR sequence: 0 none, 1 fault present, 2 isolated, 3 restored via tie, then clear
-  if(state.flisrStage > 0){
+  // FLISR: 0 none, 1 fault, 2 isolated AWAITING operator approval to
+  // restore via tie, 3 restored via tie, 4 restoration rejected
+  // (stays isolated). Isolation is pre-approved protection logic;
+  // tie-switch restoration is a switching action and waits for the
+  // operator — it never auto-executes.
+  if(state.flisrStage === 1 || state.flisrStage === 3 || state.flisrStage === 4){
     state.flisrTicks--;
     if(state.flisrTicks <= 0){
       if(state.flisrStage === 1){
-        state.flisrStage = 2; state.flisrTicks = 4;
-        logEvent("FLISR: fault located on Feeder F3, sectionaliser opened — faulted segment isolated.");
-        logAudit("FLISR isolation executed (pre-approved protection logic, simulated).");
-      } else if(state.flisrStage === 2){
-        state.flisrStage = 3; state.flisrTicks = 5;
-        logEvent("FLISR: healthy F3 load restored via tie switch to Feeder F2. Supply restored to unaffected customers.");
+        state.flisrStage = 2;
+        logEvent("FLISR: fault located on Feeder F3, sectionaliser opened — faulted segment isolated. Restoration via tie switch to F2 AWAITS operator approval.");
+        logAudit("FLISR isolation executed (pre-approved protection logic, simulated). Tie-switch restoration pending operator approval.");
+        raiseAlert("critical","flisrapproval","Feeder F3 isolated. Approve tie-switch restoration to F2, or reject to stay isolated.","Operator decision required in the approval panel — restoration does not auto-execute.");
       } else if(state.flisrStage === 3){
         state.flisrStage = 0; delete state.scenarios.feederfault;
         logEvent("FLISR complete: Feeder F3 repaired and returned to normal configuration (simulated).");
         raiseAlert("informational","flisrdone","Feeder F3 restored to normal configuration after FLISR sequence.","Review incident record and protection settings.");
+      } else if(state.flisrStage === 4){
+        state.flisrStage = 0; delete state.scenarios.feederfault;
+        logEvent("Feeder F3 repair complete after rejected restoration; returned to normal configuration (simulated).");
       }
     }
   }
@@ -566,19 +581,26 @@ function step(){
   var wind = clamp(state.windKw + noise(2.5), 0, WIND_KW);
   var ev = clamp(expectedEv(h) + mods.evAdd + noise(2), 0, 160);
   var flex = clamp(38 + 14*Math.sin((h-10)*Math.PI/10) + noise(2), 8, 80);
-  var load = clamp(expectedLoad(h) + mods.loadAdd + noise(7), 120, 640);
+  var grossLoad = clamp(expectedLoad(h) + mods.loadAdd + noise(7), 120, 640);
+  // Demand response actually subtracts flexible load, but only after
+  // operator approval and only in the evening peak window.
+  var flexShed = (state.approvalStatus === "approved" && h >= 17 && h < 22)
+    ? Math.min(flex, 50) : 0;
+  var load = grossLoad - flexShed;
   var net = load - solar - wind;
   var batteryKw = 0, action = "hold";
   // Approval gate: pending/rejected recommendation never executes.
   if(state.approvalStatus === "approved"){
-    // ONE dispatch rule everywhere (live, forecast, scenarios, backend
-    // src/battery.py): charge below median forecast net load, discharge
-    // above the 75th percentile, same coefficients.
+    // ONE dispatch policy everywhere (live, forecast, scenarios,
+    // backend src/battery.py): charge headroom below median, discharge
+    // gap above 75th percentile, gain 1.0, valley reserve before the
+    // deepest valley hour.
     var th = dispatchThresholds(mods);
-    if(net < th.median && state.soc < SOC_MAX){ action = "charge"; batteryKw = Math.min(BATTERY_KW, (th.median-net)*0.95); }
-    else if(net > th.p75 && state.soc > SOC_MIN){ action = "discharge"; batteryKw = -Math.min(BATTERY_KW, (net-th.p75)*1.15); }
+    if(net < th.median && state.soc < SOC_MAX){ action = "charge"; batteryKw = Math.min(BATTERY_KW, (th.median-net)); }
+    else if(net > th.p75 && state.soc > SOC_MIN){ action = "discharge"; batteryKw = -Math.min(BATTERY_KW, (net-th.p75)); }
     // Clamp power to available energy/headroom so SoC can never leave [SOC_MIN, SOC_MAX].
-    var maxChargeKw = (SOC_MAX - state.soc)/100 * BATTERY_KWH / (BATT_EFF * dtH);
+    var capSoc = valleyCapSoc(Math.floor(h), th.valleyHour);
+    var maxChargeKw = (capSoc - state.soc)/100 * BATTERY_KWH / (BATT_EFF * dtH);
     var maxDischargeKw = (state.soc - SOC_MIN)/100 * BATTERY_KWH / dtH;
     batteryKw = clamp(batteryKw, -Math.max(0, maxDischargeKw), Math.max(0, maxChargeKw));
     if(Math.abs(batteryKw) < 0.01){ batteryKw = 0; action = "hold"; }
@@ -598,15 +620,15 @@ function step(){
     var fLoad = load * f.share;
     var status = "IN SERVICE", breaker = "CLOSED";
     if(f.id === "F3" && state.flisrStage === 1){ status = "FAULT"; breaker = "TRIPPED"; }
-    if(f.id === "F3" && state.flisrStage === 2){ status = "ISOLATED"; breaker = "OPEN"; fLoad = 0; }
+    if(f.id === "F3" && (state.flisrStage === 2 || state.flisrStage === 4)){ status = state.flisrStage === 2 ? "ISOLATED — AWAITING APPROVAL" : "ISOLATED — RESTORATION REJECTED"; breaker = "OPEN"; fLoad = 0; }
     if(f.id === "F3" && state.flisrStage === 3){ status = "RESTORED VIA TIE"; breaker = "CLOSED (TIE)"; }
-    if(f.id === "F2" && (state.flisrStage === 2 || state.flisrStage === 3)){ fLoad += load * 0.23 * 0.72; }
+    if(f.id === "F2" && state.flisrStage === 3){ fLoad += load * 0.23 * 0.72; }
     return { id:f.id, name:f.name, load:fLoad, capacity:f.capacity,
       loading: f.capacity ? fLoad/f.capacity*100 : 0,
       voltage: voltage + f.vOffset + noise(1.2), breaker:breaker, status:status };
   });
   var reading = { time: fmtTime(state.simMinutes), hour: h, solar: solar, wind: wind,
-    load: load, net: net, gridNet: gridNet, ev: ev, flex: flex,
+    load: load, grossLoad: grossLoad, net: net, gridNet: gridNet, ev: ev, flex: flex, flexShed: flexShed,
     renewableShare: clamp((solar+wind)/load*100, 0, 100),
     soc: state.soc, voltage: voltage, frequency: frequency,
     temp: state.tempC, cloud: effCloud, batteryKw: batteryKw, action: action,
@@ -662,15 +684,23 @@ function detect(r){
   if(anomalous) state.anomalyCount++;
 }
 function dispatchThresholds(mods){
-  var nets = [];
+  var nets = [], valleyHour = 0, valleyNet = 1e9;
   for(var i=0;i<24;i++){
     var h = i;
-    nets.push(expectedLoad(h) + mods.loadAdd
+    var net = expectedLoad(h) + mods.loadAdd
       - expectedSolar(h, clamp(state.cloud + mods.cloudBoost, 0, 0.98))
-      - expectedWind(h) * mods.windFactor);
+      - expectedWind(h) * mods.windFactor;
+    nets.push(net);
+    if(net < valleyNet){ valleyNet = net; valleyHour = h; }
   }
   nets.sort(function(a,b){return a-b;});
-  return {median: nets[12], p75: nets[18]};
+  return {median: nets[12], p75: nets[18], valleyHour: valleyHour};
+}
+var VALLEY_CAP_SOC = SOC_MAX - BATTERY_KW * BATT_EFF / BATTERY_KWH * 100; // 62.4%
+function valleyCapSoc(idx, valleyIdx){
+  if(idx < valleyIdx - 1) return VALLEY_CAP_SOC;
+  if(idx === valleyIdx - 1) return (VALLEY_CAP_SOC + SOC_MAX) / 2; // half reserve
+  return SOC_MAX;
 }
 function forecast24(){
   var mods = scenarioMods();
@@ -684,16 +714,19 @@ function forecast24(){
   }
   var sorted = rows.map(function(r){return r.net;}).sort(function(a,b){return a-b;});
   var median = sorted[12], p75 = sorted[18];
+  var valleyIdx = 0;
+  rows.forEach(function(r,i){ if(r.net < rows[valleyIdx].net) valleyIdx = i; });
   var soc = state.soc, charged = 0, discharged = 0, peakBefore = -1e9, peakAfter = -1e9;
   var approved = state.approvalStatus === "approved";
-  rows.forEach(function(r){
+  rows.forEach(function(r, idx){
     var kw = 0;
     if(approved){
-      if(r.net < median && soc < SOC_MAX){ kw = Math.min(BATTERY_KW, (median-r.net)*0.95); }
-      else if(r.net > p75 && soc > SOC_MIN){ kw = -Math.min(BATTERY_KW, (r.net-p75)*1.15); }
+      if(r.net < median && soc < SOC_MAX){ kw = Math.min(BATTERY_KW, (median-r.net)); }
+      else if(r.net > p75 && soc > SOC_MIN){ kw = -Math.min(BATTERY_KW, (r.net-p75)); }
       // 1-hour steps: clamp to headroom/available energy (efficiency-aware).
+      var capSoc = valleyCapSoc(idx, valleyIdx);
       kw = clamp(kw, -Math.max(0,(soc-SOC_MIN)/100*BATTERY_KWH),
-                      Math.max(0,(SOC_MAX-soc)/100*BATTERY_KWH/BATT_EFF));
+                      Math.max(0,(capSoc-soc)/100*BATTERY_KWH/BATT_EFF));
       if(Math.abs(kw) < 0.01) kw = 0;
     }
     var dSoc = (kw > 0 ? kw*BATT_EFF : kw) / BATTERY_KWH * 100;
@@ -759,7 +792,7 @@ function render(r, fc){
   syncControls();
   var act = activeScenarios();
   document.getElementById("scenarioLabel").textContent = act.length
-    ? "Active: " + act.join(" + ") + (state.flisrStage ? " (FLISR stage " + state.flisrStage + "/3)" : "") + " — scenarios can overlap, click again to stop one."
+    ? "Active: " + act.join(" + ") + (state.flisrStage === 2 ? " (FLISR isolated — awaiting operator approval)" : state.flisrStage ? " (FLISR stage " + state.flisrStage + ")" : "") + " — scenarios can overlap, click again to stop one."
     : "No scenario active. Scenarios can overlap.";
   document.getElementById("cards").innerHTML =
     card("Solar", r.solar.toFixed(1)+" kW", "PV plant output") +
@@ -796,7 +829,7 @@ function render(r, fc){
   document.getElementById("topoWind").textContent = r.wind.toFixed(1) + " kW / 190 kW";
   document.getElementById("topoBatt").textContent = r.action + " " + Math.abs(r.batteryKw).toFixed(0) + " kW · SoC " + r.soc.toFixed(0) + "%";
   document.getElementById("topoEv").textContent = r.ev.toFixed(1) + " kW charging";
-  document.getElementById("topoFlex").textContent = r.flex.toFixed(1) + " kW flexible";
+  document.getElementById("topoFlex").textContent = r.flexShed > 0 ? r.flexShed.toFixed(1) + " kW shed (DR)" : r.flex.toFixed(1) + " kW flexible";
   r.feeders.forEach(function(f){
     document.getElementById("topo"+f.id).textContent =
       f.load.toFixed(0)+" kW · "+f.loading.toFixed(0)+"% · "+f.voltage.toFixed(0)+" V · "+f.status;
@@ -817,8 +850,8 @@ function render(r, fc){
     ["Solar PV plant","Generation","340 kWp",r.solar,r.solar/340*100,r.solar>2?"GENERATING":"NIGHT / LOW","ONLINE"],
     ["Wind farm","Generation","190 kW",r.wind,r.wind/190*100,"GENERATING","ONLINE"],
     ["Battery BESS","Storage","500 kWh / 150 kW",Math.abs(r.batteryKw),Math.abs(r.batteryKw)/150*100,r.action.toUpperCase()+" · SoC "+r.soc.toFixed(0)+"%","ONLINE"],
-    ["EV chargers","Flexible load / V2G-ready","160 kW",r.ev,r.ev/160*100,"SMART CHARGING","ONLINE"],
-    ["Flexible load (DR)","Demand response","80 kW",r.flex,r.flex/80*100,"AVAILABLE FOR DR","ONLINE"]
+    ["EV chargers","Flexible charging load (no export)","160 kW",r.ev,r.ev/160*100,"SMART CHARGING","ONLINE"],
+    ["Flexible load (DR)","Demand response","80 kW",r.flexShed,r.flexShed/80*100,r.flexShed>0?"SHEDDING "+r.flexShed.toFixed(0)+" kW (approved)":"AVAILABLE — sheds only if approved, 17:00-22:00","ONLINE"]
   ];
   document.getElementById("derTable").innerHTML =
     "<tr><th>Resource</th><th>Type</th><th>Capacity</th><th>Output now</th><th>Utilisation</th><th>Mode</th><th>Status</th></tr>" +
@@ -828,11 +861,10 @@ function render(r, fc){
         "<td>"+d[5]+'</td><td class="status ok">'+d[6]+"</td></tr>";
     }).join("");
   // telemetry panels
-  var angle = (-18 + (r.gridNet-260)*0.05 + detNoise(0.6,1));
   document.getElementById("pmuPanel").innerHTML =
     kv("Frequency", r.frequency.toFixed(3)+" Hz", (r.frequency<49.5||r.frequency>50.5)?"bad-t":"ok") +
-    kv("Voltage phasor", r.voltage.toFixed(1)+" V ∠ "+angle.toFixed(1)+"°") +
-    kv("ROCOF / stream rate / time sync", "NOT MODELLED in this demo <span class='tag design'>Design</span>", "warn-t");
+    kv("Voltage magnitude", r.voltage.toFixed(1)+" V") +
+    kv("Phasor angle / ROCOF / stream rate / time sync", "NOT MODELLED in this demo <span class='tag design'>Design</span>", "warn-t");
   document.getElementById("scadaPanel").innerHTML =
     kv("Poll cycle", "2 s (simulated)") +
     kv("RTUs online", (state.flisrStage===1 ? "23 / 24" : "24 / 24"), state.flisrStage===1?"warn-t":"ok") +
@@ -874,11 +906,16 @@ function render(r, fc){
                '<button type="button" data-ack="'+i.id+'" '+(acked?"disabled":"")+'>'+(acked?"Acknowledged":"Acknowledge")+'</button></div>'; }).join("")
     : '<div class="alert">No open incidents.</div>';
   }
-  var apSig = state.approvalSeq + ":" + state.approvalStatus;
+  var apSig = state.approvalSeq + ":" + state.approvalStatus + ":flisr" + state.flisrStage;
   if(apSig !== render._apSig){
     render._apSig = apSig;
     var ap = document.getElementById("approvalPanel");
-    if(state.approvalStatus === "pending"){
+    if(state.flisrStage === 2){
+      ap.innerHTML = "<b>FLISR restoration approval required — Feeder F3 isolated</b> <span class='tag sim'>Simulated</span><br>" +
+        "Protection isolation already executed (pre-approved). <b>Tie-switch restoration of healthy F3 load onto Feeder F2 will not execute until you approve it.</b> Reject to stay isolated until repair." +
+        "<br><button type='button' class='approve' data-flisr-approve='1'>Approve FLISR restoration</button>" +
+        "<button type='button' class='reject' data-flisr-reject='1'>Reject — stay isolated</button>";
+    } else if(state.approvalStatus === "pending"){
       ap.innerHTML = "<b>Operator approval required — REC-" + state.approvalSeq + "</b> <span class='tag sim'>Simulated</span><br>" +
         "Recommendation: discharge battery up to 150 kW at the forecast peak and arm demand response (" + r.flex.toFixed(0) + " kW flexible load). <b>While pending, the battery holds and the schedule below does not execute.</b> Approve to execute it; reject to keep holding." +
         "<br><button type='button' class='approve' data-approve='1'>Approve dispatch</button>" +
@@ -896,9 +933,9 @@ function render(r, fc){
   var balance = (r.solar + r.wind) - r.load;
   document.getElementById("balanceCards").innerHTML =
     card("Renewable supply", (r.solar+r.wind).toFixed(1)+" kW", "solar + wind") +
-    card("Demand", r.load.toFixed(1)+" kW", "incl. EV "+r.ev.toFixed(0)+" kW") +
+    card("Demand", r.load.toFixed(1)+" kW", "incl. EV "+r.ev.toFixed(0)+" kW"+(r.flexShed>0?", DR shed "+r.flexShed.toFixed(0)+" kW":"")) +
     card("Energy balance", (balance>=0?"+":"")+balance.toFixed(1)+" kW", balance>=0?"surplus — charge / export":"deficit — battery / import", balance<-260?"warn":"") +
-    card("Demand response", r.flex.toFixed(1)+" kW", "flexible load available") +
+    card("Demand response", r.flexShed.toFixed(1)+" kW shed", r.flex.toFixed(0)+" kW flexible available; sheds only if approved, 17:00-22:00") +
     card("Forecast peak", fc.peakBefore.toFixed(1)+" kW", "next 24 h net load") +
     card("Peak after dispatch", fc.peakAfter.toFixed(1)+" kW", "with battery schedule");
   var pct = fc.peakBefore > 0 ? (fc.peakBefore-fc.peakAfter)/fc.peakBefore*100 : 0;
@@ -939,10 +976,10 @@ function render(r, fc){
   // sysops
   var uptimeMin = state.ticks * 5 * state.speed;
   document.getElementById("sysopsCards").innerHTML =
-    card("Automated tests", "33 passed", "pytest + CI smoke test (real)") +
+    card("Automated tests", "35 passed", "pytest + CI smoke test (real)") +
     card("Rows processed", "696", "synthetic hourly records, seed 42 (real)") +
     card("Data completeness", "100 %", "0 missing, 0 duplicate timestamps (real, offline)") +
-    card("Detection precision / recall", "17.6% / 50.0%", "real offline, synthetic hold-out (F1 26.1%)") +
+    card("Detection precision / recall", "17.6% / 50.0%", "real offline, in-sample all 696 rows (F1 26.1%)") +
     card("Dispatch policy", "median / p75 rule", "one rule: live, forecast, scenarios, backend") +
     card("Session sim time", Math.floor(uptimeMin/60)+"h "+Math.floor(uptimeMin%60)+"m", "simulated clock this session") +
     card("Availability / MTTR", "not measured", "no production deployment to measure");
@@ -1026,9 +1063,9 @@ document.getElementById("scFault").addEventListener("click", function(){
   if(state.flisrStage > 0) return;
   state.scenarios.feederfault = 999;
   state.flisrStage = 1; state.flisrTicks = 4;
-  logEvent("Feeder F3 fault detected (simulated). FLISR sequence started: fault location, isolation, service restoration.");
+  logEvent("Feeder F3 fault detected (simulated). FLISR: fault location + isolation automatic (protection); tie restoration waits for operator approval.");
   logAudit("Protection relay trip on Feeder F3 recorded (simulated).");
-  raiseAlert("critical","feederfault","Feeder F3 fault — protection trip, FLISR sequence running.","Do not reclose until FLISR isolation completes; operator supervision required.");
+  raiseAlert("critical","feederfault","Feeder F3 fault — protection trip, isolation running.","Restoration via tie switch requires operator approval after isolation.");
   if(!state.running) tickOnce();
 });
 document.getElementById("incidents").addEventListener("click", function(ev){
@@ -1042,7 +1079,17 @@ document.getElementById("incidents").addEventListener("click", function(ev){
 document.getElementById("approvalPanel").addEventListener("click", function(ev){
   var t = ev.target;
   if(!t || !t.getAttribute) return;
-  if(t.getAttribute("data-approve")){
+  if(t.getAttribute("data-flisr-approve")){
+    if(state.flisrStage !== 2) return;
+    state.flisrStage = 3; state.flisrTicks = 5;
+    logAudit("Operator APPROVED FLISR tie-switch restoration — healthy F3 load restored via Feeder F2 (simulated).");
+    logEvent("FLISR restoration approved by operator: F3 load via tie to F2.");
+  } else if(t.getAttribute("data-flisr-reject")){
+    if(state.flisrStage !== 2) return;
+    state.flisrStage = 4; state.flisrTicks = 8;
+    logAudit("Operator REJECTED FLISR restoration — Feeder F3 stays ISOLATED until repair, no tie switching (simulated).");
+    logEvent("FLISR restoration rejected by operator: F3 stays isolated.");
+  } else if(t.getAttribute("data-approve")){
     state.approvalStatus = "approved";
     logAudit("Operator APPROVED REC-" + state.approvalSeq + " — battery dispatch now EXECUTING (schedule rows marked APPROVED), SoC will move within 20-90% window (simulated).");
     logEvent("REC-" + state.approvalSeq + " approved by operator.");
@@ -1104,13 +1151,16 @@ function scenarioDay(mods, faultHour){
   }
   var sorted = rows.map(function(r){return r.net;}).sort(function(a,b){return a-b;});
   var median = sorted[12], p75 = sorted[18], soc = 55;
+  var valleyIdx = 0;
+  rows.forEach(function(r,i){ if(r.net < rows[valleyIdx].net) valleyIdx = i; });
   var peakBefore = -1e9, peakAfter = -1e9, minVolt = 1e9, peakHour = 0;
-  rows.forEach(function(r){
+  rows.forEach(function(r, idx){
     var kw = 0;
-    if(r.net < median) kw = Math.min(BATTERY_KW, (median-r.net)*0.95);
-    else if(r.net > p75) kw = -Math.min(BATTERY_KW, (r.net-p75)*1.15);
+    if(r.net < median) kw = Math.min(BATTERY_KW, (median-r.net));
+    else if(r.net > p75) kw = -Math.min(BATTERY_KW, (r.net-p75));
+    var capSoc = valleyCapSoc(idx, valleyIdx);
     kw = clamp(kw, -Math.max(0,(soc-SOC_MIN)/100*BATTERY_KWH),
-                    Math.max(0,(SOC_MAX-soc)/100*BATTERY_KWH/BATT_EFF));
+                    Math.max(0,(capSoc-soc)/100*BATTERY_KWH/BATT_EFF));
     soc = clamp(soc + (kw > 0 ? kw*BATT_EFF : kw)/BATTERY_KWH*100, SOC_MIN, SOC_MAX);
     r.gridNet = r.net + kw;
     var volt = 402 - (r.gridNet-260)*0.035 - (faultHour === r.hour ? 26 : 0);

@@ -11,6 +11,17 @@ from __future__ import annotations
 import pandas as pd
 from sklearn.ensemble import IsolationForest
 
+# The 6 deliberately injected faults in src/data_generator.py
+# (seed-42 dataset starting 2026-11-01 00:00, hourly).
+INJECTED_FAULTS = [
+    {"timestamp": "2026-11-07T06:00:00", "name": "over-voltage 452 V"},
+    {"timestamp": "2026-11-07T07:00:00", "name": "over-voltage 447 V"},
+    {"timestamp": "2026-11-14T08:00:00", "name": "frequency dip 48.9 Hz"},
+    {"timestamp": "2026-11-20T14:00:00", "name": "solar inverter trip (solar 4.0 kW)"},
+    {"timestamp": "2026-11-26T00:00:00", "name": "load spike x1.85"},
+    {"timestamp": "2026-11-26T01:00:00", "name": "load spike x1.7"},
+]
+
 ANOMALY_FEATURES = [
     "solar_kw", "wind_kw", "load_kw", "net_load_kw",
     "voltage_v", "frequency_hz", "battery_soc_pct",
@@ -67,3 +78,41 @@ def anomalies_to_records(flagged: pd.DataFrame, limit: int = 50) -> list[dict]:
             "frequency_hz": round(float(row["frequency_hz"]), 3),
         })
     return records
+
+
+def anomaly_evaluation(df: pd.DataFrame, flagged: pd.DataFrame) -> dict:
+    """Score flagged rows against the 6 injected faults.
+
+    IN-SAMPLE evaluation: the Isolation Forest is fit and scored on all
+    rows of the processed frame (696 rows for the seed-42 dataset).
+    There is no anomaly train/test split, so this is not a hold-out
+    estimate and must not be described as one.
+    """
+    flagged_ts = {pd.Timestamp(t).isoformat() for t in flagged["timestamp"]}
+    injected_ts = {f["timestamp"] for f in INJECTED_FAULTS}
+    tp = len(flagged_ts & injected_ts)
+    fp = len(flagged_ts - injected_ts)
+    misses = [f for f in INJECTED_FAULTS if f["timestamp"] not in flagged_ts]
+    fn = len(misses)
+    precision = tp / (tp + fp) if tp + fp else 0.0
+    recall = tp / (tp + fn) if tp + fn else 0.0
+    f1 = (2 * precision * recall / (precision + recall)
+          if precision + recall else 0.0)
+    return {
+        "evaluation": "in-sample: Isolation Forest fit and scored on "
+                      f"all {len(df)} processed rows; no anomaly "
+                      "train/test split (not a hold-out)",
+        "rows_scored": int(len(df)),
+        "injected_faults": len(INJECTED_FAULTS),
+        "flagged": int(len(flagged)),
+        "true_positives": tp,
+        "false_positives": fp,
+        "false_negatives": fn,
+        "precision_pct": round(100 * precision, 1),
+        "recall_pct": round(100 * recall, 1),
+        "f1_pct": round(100 * f1, 1),
+        "missed_injected_faults": misses,
+        "note": "False positives are uncalibrated Isolation Forest flags "
+                "on normal variation (contamination=0.02), not "
+                "confirmed faults.",
+    }

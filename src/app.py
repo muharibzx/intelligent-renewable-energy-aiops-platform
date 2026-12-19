@@ -18,7 +18,8 @@ from fastapi.responses import HTMLResponse
 
 from .alerts import generate_alerts
 from .battery import BatterySpec, optimise_dispatch
-from .anomaly import anomalies_to_records, detect_anomalies
+from .anomaly import (anomalies_to_records, anomaly_evaluation,
+                      detect_anomalies)
 from .config import settings
 from .forecast import forecast_next_hours, train_forecast_model
 from .insights import baselines, data_quality, incidents
@@ -51,6 +52,7 @@ def platform_state() -> dict:
     return {"df": df, "result": result, "forecast": forecast,
             "anomalies": anomalies, "alerts": alerts, "dispatch": dispatch,
             "baselines": baselines(df), "data_quality": data_quality(df),
+            "anomaly_evaluation": anomaly_evaluation(df, anomalies),
             "incidents": incidents(alerts)}
 
 
@@ -142,6 +144,7 @@ def insights() -> dict:
         "model_metrics": state["result"].metrics,
         "baselines": state["baselines"],
         "data_quality": state["data_quality"],
+        "anomaly_evaluation": state["anomaly_evaluation"],
         "note": "Baselines are naive net-load predictors (same hour "
                 "yesterday / last week). The ML model should beat both "
                 "on MAE/RMSE before its forecast is trusted.",

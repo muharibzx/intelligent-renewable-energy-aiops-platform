@@ -45,6 +45,23 @@ def test_dispatch_grid_load_is_consistent():
             assert row["battery_kw"] < 0
 
 
+def test_dispatch_valley_filling_reserves_headroom():
+    # Deep solar valley late in the horizon: battery must not sit full
+    # through it — it charges at the valley hour and raises the valley.
+    loads = [300, 290, 280, 270, 260, 250, 240, 230, 220, 210,
+             200, 190, 180, 170, 160, 200, 260, 340, 420, 400,
+             360, 320, 300, 290]
+    result = optimise_dispatch(_forecast(loads))
+    metrics = result["metrics"]
+    assert metrics["charge_gain"] == 1.0
+    assert metrics["discharge_gain"] == 1.0
+    assert metrics["valley_after_kw"] > metrics["valley_before_kw"]
+    valley_row = result["schedule"][14]
+    assert valley_row["action"] == "charge"
+    assert valley_row["battery_kw"] > 0
+    assert valley_row["grid_net_load_kw"] > valley_row["forecast_net_load_kw"]
+
+
 def test_dispatch_empty_forecast():
     result = optimise_dispatch([])
     assert result["schedule"] == []

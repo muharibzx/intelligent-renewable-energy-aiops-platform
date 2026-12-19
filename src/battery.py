@@ -8,10 +8,19 @@ Method: a transparent, deterministic threshold policy an operator can
 audit - no black box. For every hour we compare the forecast net load
 against the horizon median:
 
-* net load above the 75th percentile -> discharge toward that level
-  (reserving stored energy for the true peak instead of wasting it
-  on merely above-average hours)
-* net load below the median  -> charge, proportional to the headroom
+* net load above the 75th percentile -> discharge the gap above that
+  level (reserving stored energy for the true peak instead of wasting
+  it on merely above-average hours)
+* net load below the median  -> charge the headroom below it
+
+Gain is exactly 1.0 on both sides — the same policy the browser
+dashboard uses (the browser applies it to its analytic JS profile,
+the API to the Random Forest forecast, so schedules differ).
+
+Valley reserve: before the deepest forecast valley hour, charging is
+capped so at least one full-power hour of headroom remains — the
+battery must not sit full through the solar trough it was meant to
+absorb (valley filling).
 
 Every step is clipped by the physical constraints: charge/discharge
 power limit (kW), usable energy window (min/max state of charge) and
@@ -31,6 +40,8 @@ class BatterySpec:
     max_soc_pct: float = 90.0          # never charge above this
     efficiency: float = 0.92           # round-trip, applied on charge
     initial_soc_pct: float = 55.0      # starting state of charge
+    charge_gain: float = 1.0           # x headroom below median
+    discharge_gain: float = 1.0        # x gap above 75th percentile
 
     def validate(self) -> None:
         if self.capacity_kwh <= 0 or self.max_power_kw <= 0:
@@ -41,6 +52,8 @@ class BatterySpec:
             raise ValueError("efficiency must be in (0, 1]")
         if not (self.min_soc_pct <= self.initial_soc_pct <= self.max_soc_pct):
             raise ValueError("initial SoC outside usable window")
+        if self.charge_gain <= 0 or self.discharge_gain <= 0:
+            raise ValueError("dispatch gains must be positive")
 
 
 def optimise_dispatch(forecast: list[dict],
@@ -72,21 +85,36 @@ def optimise_dispatch(forecast: list[dict],
     min_energy = spec.capacity_kwh * spec.min_soc_pct / 100.0
     max_energy = spec.capacity_kwh * spec.max_soc_pct / 100.0
 
+    # Valley reserve: cap charging before the deepest valley hour so
+    # headroom remains to absorb it instead of sitting at max SoC.
+    valley_index = min(range(len(loads)), key=lambda i: loads[i])
+    # Release half the reserve 1 hour before the valley so charging
+    # ramps into it without filling up before the valley hour itself.
+    reserve_release = max(0, valley_index - 1)
+    reserve_kwh = min(spec.max_power_kw * spec.efficiency,
+                      max_energy - min_energy)
+    pre_valley_cap = max_energy - reserve_kwh
+
     schedule: list[dict] = []
     charged = discharged = 0.0
-    for row, net_load in zip(forecast, loads):
+    for i, (row, net_load) in enumerate(zip(forecast, loads)):
         delta = net_load - median          # >0 peak, <0 valley
         if net_load > discharge_threshold:  # discharge into the peak
             power = min(spec.max_power_kw,
-                        net_load - discharge_threshold,
+                        (net_load - discharge_threshold)
+                        * spec.discharge_gain,
                         max(0.0, energy_kwh - min_energy))
             energy_kwh -= power            # 1-hour steps: kW == kWh
             discharged += power
             action = "discharge" if power > 0.01 else "hold"
             battery_kw = -power            # negative = supplying grid
         elif delta < 0:                    # charge from the valley
-            room = max(0.0, max_energy - energy_kwh) / spec.efficiency
-            power = min(spec.max_power_kw, -delta, room)
+            cap = (pre_valley_cap if i < reserve_release
+                   else max_energy - reserve_kwh / 2
+                   if i == reserve_release and valley_index > 0
+                   else max_energy)
+            room = max(0.0, cap - energy_kwh) / spec.efficiency
+            power = min(spec.max_power_kw, -delta * spec.charge_gain, room)
             energy_kwh += power * spec.efficiency
             charged += power
             action = "charge" if power > 0.01 else "hold"
@@ -117,12 +145,17 @@ def optimise_dispatch(forecast: list[dict],
         if max(loads) else 0.0,
         "valley_before_kw": round(min(loads), 2),
         "valley_after_kw": round(min(grid_loads), 2),
+        "valley_filled_kw": round(min(grid_loads) - min(loads), 2),
+        "valley_reserve_kwh": round(reserve_kwh, 2),
+        "charge_gain": spec.charge_gain,
+        "discharge_gain": spec.discharge_gain,
         "energy_charged_kwh": round(charged, 2),
         "energy_discharged_kwh": round(discharged, 2),
-        "policy": "charge below median, discharge above 75th "
-                  "percentile (peak reserve), "
-                  "clipped by power, SoC window and efficiency; "
-                  "operator approval required before dispatch",
+        "policy": "charge headroom below median, discharge gap "
+                  "above 75th percentile (peak reserve, gain 1.0), "
+                  "valley headroom reserved before the deepest "
+                  "valley hour, clipped by power, SoC window and "
+                  "efficiency; operator approval required",
     }
     return {"schedule": schedule, "metrics": metrics}
 

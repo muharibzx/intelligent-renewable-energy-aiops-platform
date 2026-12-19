@@ -70,16 +70,25 @@ def generate_alerts(df: pd.DataFrame, forecast: list[dict],
             {"frequency_hz": round(float(latest["frequency_hz"]), 3)},
             "Check generation/load balance and dispatch reserves."))
 
-    # 5. Recent anomalies from the detection layer.
+    # 5. Recent anomalies from the detection layer. Keep the two layers
+    # separate in the wording: hard engineering-limit violations are
+    # confirmed faults; Isolation Forest flags are uncalibrated,
+    # in-sample outliers for review, not confirmed anomalies.
     if len(anomalies):
-        critical = anomalies[anomalies["severity"] == "critical"]
+        hard = {"voltage_out_of_limits", "frequency_out_of_limits"}
+        is_limit = anomalies["reasons"].map(lambda r: bool(hard & set(r)))
+        limit_count = int(is_limit.sum())
+        forest_count = int(len(anomalies) - limit_count)
         alerts.append(_alert(
-            "critical" if len(critical) else "warning", "anomalies_detected",
-            f"{len(anomalies)} anomalous readings detected "
-            f"({len(critical)} critical).",
-            {"anomaly_count": int(len(anomalies)),
-             "critical_count": int(len(critical))},
-            "Review the anomaly list with supporting evidence before acting."))
+            "critical" if limit_count else "warning", "anomalies_detected",
+            f"{limit_count} engineering-limit violations (critical) and "
+            f"{forest_count} uncalibrated Isolation Forest flags for "
+            f"review (in-sample, not confirmed faults).",
+            {"limit_violation_count": limit_count,
+             "isolation_forest_flag_count": forest_count,
+             "flagged_total": int(len(anomalies))},
+            "Act on the limit violations first; treat forest flags as "
+            "uncalibrated candidates and review their evidence."))
 
     if not alerts:
         alerts.append(_alert(

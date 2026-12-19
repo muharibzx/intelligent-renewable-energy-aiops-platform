@@ -34,7 +34,7 @@ operator alerts, served through a dashboard and JSON API.
 | Model evidence & incidents | `src/insights.py` — naive persistence/seasonal baselines the ML model must beat, data-quality checks, and alerts converted into trackable incident records (INC-001…) |
 | Evidence charts | `src/charts.py` — dependency-free SVG charts in `docs/assets/` |
 | SysOps / deployment | `Dockerfile`, `docker-compose.yml`, `.env.example`, health check |
-| Testing & evidence | `tests/` (33 pytest tests), `models/metrics.json`, `outputs/demo_results.json`, `docs/testing-results.md` |
+| Testing & evidence | `tests/` (35 pytest tests), `models/metrics.json`, `outputs/demo_results.json`, `docs/testing-results.md` |
 
 **Net load** is the forecast target: `Net Load = Load − Solar − Wind`, the
 demand that batteries/dispatchable generation must cover.
@@ -158,16 +158,18 @@ python -m pytest tests/ -v
   baselines scored on the **same 140 test rows**: persistence-24h MAE
   49.596 kW, seasonal-naive-168h MAE 51.203 kW (`GET /api/insights`); data quality 696 rows, 0 missing
   cells, 0 duplicate timestamps, 100% complete
-- Anomalies detected: **17** (3 critical). Against the 6 deliberately
+- Anomalies flagged: **17** (3 engineering-limit violations + 14 uncalibrated Isolation Forest flags). Against the 6 deliberately
   injected faults in `src/data_generator.py`: TP 3 / FP 14 / FN 3 →
-  **precision 17.6%, recall 50.0%, F1 26.1%** (synthetic hold-out).
+  **precision 17.6%, recall 50.0%, F1 26.1%** (in-sample: forest fit and scored on all 696 rows, no anomaly hold-out; missed faults named in `GET /api/insights`).
   The rule layer catches the hard voltage/frequency faults; the Isolation
   Forest over-flags normal variation at contamination 0.02 — reported
   honestly, not tuned away.
 - Battery dispatch (500 kWh / 150 kW demo battery): forecast peak
   **382 kW → 298 kW (−21.9%)**, 310 kWh charged / 307 kWh discharged,
+  valley filled 181 → 191 kW minimum grid load (valley hour itself
+  181 → 258 kW; headroom reserved before the deepest valley),
   SoC kept inside the 20–90% window
-- Tests: **33 passed** (CI runs them plus a demo smoke test on every push)
+- Tests: **35 passed** (CI runs them plus a demo smoke test on every push)
 
 ## Live dashboard
 
@@ -193,7 +195,7 @@ results, labelled as such on the page.
 | Dispatch SoC/power limits | `src/battery.py` | `test_dispatch_respects_soc_window_and_power` |
 | Data pipeline | `src/pipeline.py` | `test_prepare_and_chronological_split` |
 | API + dashboard | `src/app.py`, `docs/index.html` | `test_health`, `test_dashboard_loads` |
-| CI | `.github/workflows/ci.yml` | 33 pytest tests + demo smoke test per push |
+| CI | `.github/workflows/ci.yml` | 35 pytest tests + demo smoke test per push |
 
 ## Screenshots / evidence charts
 
@@ -226,4 +228,3 @@ alert thresholds and battery size (`AIOPS_NET_LOAD_ALERT_KW`,
   signals is future work.
 - No authentication on the demo API; production would add RBAC + MFA
   (ISO/IEC 27001) and audit logging.
-<!-- CI verification -->

@@ -423,6 +423,33 @@
       "frequency_hz": 49.987
     }
   ],
+  "anomaly_evaluation": {
+    "evaluation": "in-sample: Isolation Forest fit and scored on all 696 processed rows; no anomaly train/test split (not a hold-out)",
+    "rows_scored": 696,
+    "injected_faults": 6,
+    "flagged": 17,
+    "true_positives": 3,
+    "false_positives": 14,
+    "false_negatives": 3,
+    "precision_pct": 17.6,
+    "recall_pct": 50.0,
+    "f1_pct": 26.1,
+    "missed_injected_faults": [
+      {
+        "timestamp": "2026-11-20T14:00:00",
+        "name": "solar inverter trip (solar 4.0 kW)"
+      },
+      {
+        "timestamp": "2026-11-26T00:00:00",
+        "name": "load spike x1.85"
+      },
+      {
+        "timestamp": "2026-11-26T01:00:00",
+        "name": "load spike x1.7"
+      }
+    ],
+    "note": "False positives are uncalibrated Isolation Forest flags on normal variation (contamination=0.02), not confirmed faults."
+  },
   "alerts": [
     {
       "level": "informational",
@@ -436,12 +463,13 @@
     {
       "level": "critical",
       "type": "anomalies_detected",
-      "message": "17 anomalous readings detected (3 critical).",
+      "message": "3 engineering-limit violations (critical) and 14 uncalibrated Isolation Forest flags for review (in-sample, not confirmed faults).",
       "evidence": {
-        "anomaly_count": 17,
-        "critical_count": 3
+        "limit_violation_count": 3,
+        "isolation_forest_flag_count": 14,
+        "flagged_total": 17
       },
-      "recommendation": "Review the anomaly list with supporting evidence before acting."
+      "recommendation": "Act on the limit violations first; treat forest flags as uncalibrated candidates and review their evidence."
     }
   ],
   "baselines": {
@@ -480,12 +508,13 @@
       "incident_id": "INC-002",
       "severity": "critical",
       "type": "anomalies_detected",
-      "title": "17 anomalous readings detected (3 critical).",
+      "title": "3 engineering-limit violations (critical) and 14 uncalibrated Isolation Forest flags for review (in-sample, not confirmed faults).",
       "evidence": {
-        "anomaly_count": 17,
-        "critical_count": 3
+        "limit_violation_count": 3,
+        "isolation_forest_flag_count": 14,
+        "flagged_total": 17
       },
-      "recommended_action": "Review the anomaly list with supporting evidence before acting.",
+      "recommended_action": "Act on the limit violations first; treat forest flags as uncalibrated candidates and review their evidence.",
       "status": "open",
       "operator_approval_required": true
     }
@@ -584,32 +613,32 @@
         "timestamp": "2026-12-01T11:00:00",
         "forecast_net_load_kw": 186.63,
         "action": "charge",
-        "battery_kw": 75.84,
-        "grid_net_load_kw": 262.47,
-        "soc_pct": 75.58
+        "battery_kw": 4.2,
+        "grid_net_load_kw": 190.83,
+        "soc_pct": 62.4
       },
       {
         "timestamp": "2026-12-01T12:00:00",
         "forecast_net_load_kw": 196.27,
-        "action": "charge",
-        "battery_kw": 66.2,
-        "grid_net_load_kw": 262.47,
-        "soc_pct": 87.76
+        "action": "hold",
+        "battery_kw": 0.0,
+        "grid_net_load_kw": 196.27,
+        "soc_pct": 62.4
       },
       {
         "timestamp": "2026-12-01T13:00:00",
         "forecast_net_load_kw": 188.96,
         "action": "charge",
-        "battery_kw": 12.16,
-        "grid_net_load_kw": 201.12,
-        "soc_pct": 90.0
+        "battery_kw": 73.51,
+        "grid_net_load_kw": 262.47,
+        "soc_pct": 75.93
       },
       {
         "timestamp": "2026-12-01T14:00:00",
         "forecast_net_load_kw": 181.27,
-        "action": "hold",
-        "battery_kw": 0.0,
-        "grid_net_load_kw": 181.27,
+        "action": "charge",
+        "battery_kw": 76.49,
+        "grid_net_load_kw": 257.76,
         "soc_pct": 90.0
       },
       {
@@ -699,10 +728,14 @@
       "peak_reduction_kw": 83.5,
       "peak_reduction_pct": 21.88,
       "valley_before_kw": 181.27,
-      "valley_after_kw": 181.27,
+      "valley_after_kw": 190.83,
+      "valley_filled_kw": 9.56,
+      "valley_reserve_kwh": 138.0,
+      "charge_gain": 1.0,
+      "discharge_gain": 1.0,
       "energy_charged_kwh": 309.54,
       "energy_discharged_kwh": 306.8,
-      "policy": "charge below median, discharge above 75th percentile (peak reserve), clipped by power, SoC window and efficiency; operator approval required before dispatch"
+      "policy": "charge headroom below median, discharge gap above 75th percentile (peak reserve, gain 1.0), valley headroom reserved before the deepest valley hour, clipped by power, SoC window and efficiency; operator approval required"
     }
   }
 }
