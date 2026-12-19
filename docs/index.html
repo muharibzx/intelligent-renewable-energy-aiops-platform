@@ -105,6 +105,19 @@ td:first-child,th:first-child{text-align:left}
 footer{margin-top:30px;color:var(--muted);font-size:13px;line-height:1.6;border-top:1px solid var(--line);padding-top:16px}
 svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 :focus-visible{outline:3px solid rgba(115,120,91,.65);outline-offset:3px;border-radius:999px}
+.tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;vertical-align:middle;white-space:nowrap}
+.tag.impl{background:#DCE8D2;color:#2E5C2A;border:1px solid #8FA87E}
+.tag.sim{background:#F6E3B8;color:#7A5200;border:1px solid #D9B96A}
+.tag.design{background:#E7DAC2;color:#6B5D4A;border:1px solid #C19A6B}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.table-wrap table{min-width:560px}
+.approval{border:1.5px dashed var(--camel-dark);background:#F8EFE0;border-radius:16px;padding:15px 18px;margin:14px 0}
+.approval button{font:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:9px 18px;cursor:pointer;margin:8px 8px 0 0;border:1.5px solid var(--camel-dark);background:linear-gradient(180deg,#FFFDF8,#F3E5CC);color:var(--mocha);box-shadow:0 3px 0 rgba(126,90,46,.45);transition:transform .16s ease,box-shadow .16s ease}
+.approval button:hover:not([disabled]){transform:translateY(-2px)}
+.approval button:active:not([disabled]){transform:translateY(1px)}
+.approval button.approve{background:linear-gradient(180deg,#7E8465,var(--olive-dark));color:var(--cream);border-color:var(--olive-dark)}
+.approval button.reject{border-color:#C46A63;color:var(--red)}
+.approval button[disabled]{opacity:.65;cursor:default}
 @media(max-width:640px){body{padding:12px}.grid.two,.grid.three{grid-template-columns:1fr}.topbar{top:6px;padding:14px 16px}.controls{padding:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -118,16 +131,13 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
   <span class="pill">Grid status: <b id="gridStatus" class="ok">NORMAL</b></span>
   <span class="pill" id="clock">Simulated time: —</span>
   <span class="pill">Operator approval: <b class="warn-t">REQUIRED</b> for critical actions</span>
-  <p class="sub">Intelligent Renewable Energy Grid Integration AIOps Platform — DER orchestration, predictive load balancing and automated grid stability management. This control center runs a client-side simulation on synthetic data in your browser (not a live utility grid): telemetry, forecasting, anomaly detection, DER dispatch, stability monitoring and security audit update every second. The platform recommends; the authorised operator decides.</p>
+  <p class="sub">Intelligent Renewable Energy Grid Integration AIOps Platform — DER orchestration, predictive load balancing and automated grid stability management. This is a <b>microgrid-scale demo in kW</b> running in your browser on synthetic data — not a live utility grid. Solar and wind connect through inverters to the microgrid bus. The platform recommends; the authorised operator decides.<br><span class="tag impl">Implemented</span> working in this repo/demo &nbsp;<span class="tag sim">Simulated</span> synthetic values shown live &nbsp;<span class="tag design">Design reference</span> proposed for a real deployment, not built here</p>
 </header>
 
 <nav class="sections" aria-label="Dashboard sections">
-  <a href="#overview">Overview</a><a href="#topology">Grid topology</a><a href="#der">DER fleet</a>
-  <a href="#telemetry">SCADA / PMU / AMI</a><a href="#architecture">AIOps architecture</a>
-  <a href="#forecast">Forecasting</a><a href="#alerts-sec">Alerts &amp; incidents</a>
-  <a href="#orchestration">Orchestration</a><a href="#stability">Stability</a>
-  <a href="#sysops">SysOps KPIs</a><a href="#security">Cybersecurity</a>
-  <a href="#usecase">Use case</a><a href="#events">Event log</a>
+  <a href="#overview">Overview &amp; grid</a><a href="#der">DER &amp; telemetry</a>
+  <a href="#forecast">AI, alerts &amp; approval</a><a href="#orchestration">Operations &amp; stability</a>
+  <a href="#security">Security &amp; use case</a>
 </nav>
 
 <div class="controls" aria-label="Simulation controls">
@@ -158,7 +168,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 
 <section id="overview" aria-label="Key performance indicators">
   <h2>Grid overview <span class="slide">Slides 3–6 · Problem &amp; objectives</span></h2>
-  <p class="section-note">Live operating picture: variable renewable generation, supply–demand balance and limited visibility are the core problems (Slide 4); forecasting, monitoring, DER orchestration, automated management and reliability/security are the objectives (Slide 5).</p>
+  <p class="section-note">What this shows: the live microgrid in kW — generation, demand and net load right now. <span class="tag sim">Simulated</span></p>
   <div class="grid kpi" id="cards"></div>
   <div class="panel" style="margin-top:14px"><h3>Live telemetry — load, solar, wind, net load</h3>
     <canvas id="liveChart" width="1240" height="300" role="img" aria-label="Live telemetry chart"></canvas>
@@ -168,7 +178,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 
 <section id="topology" aria-label="Grid topology">
   <h2>One-line grid topology <span class="slide">Slide 9 · Grid infrastructure</span></h2>
-  <p class="section-note">Utility grid → substation → distribution feeders → DERs and consumers. Values are live simulated power flows; breaker and feeder colours show operating status. Reverse power flow, congestion and voltage fluctuation are the integration challenges from Slide 8.</p>
+  <p class="section-note">What this shows: utility import → substation → 4 feeders, with solar/wind/battery connected via inverters to the microgrid bus (not directly on a 400 V utility bus). Colours = breaker/feeder status. <span class="tag sim">Simulated</span></p>
   <div class="panel">
     <svg id="topoSvg" viewBox="0 0 1240 430" width="100%" role="img" aria-label="One-line diagram of utility grid, substation, feeders, solar, wind, battery, EV chargers, flexible load and homes">
       <defs>
@@ -240,56 +250,56 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
     </svg>
   </div>
   <div class="panel" style="margin-top:14px"><h3>Distribution feeders</h3>
-    <table id="feederTable" aria-label="Feeder status table">
+    <div class="table-wrap"><table id="feederTable" aria-label="Feeder status table">
       <tr><th>Feeder</th><th>Load kW</th><th>Capacity kW</th><th>Loading</th><th>Voltage V</th><th>Breaker</th><th>Status</th></tr>
-    </table>
+    </table></div>
   </div>
 </section>
 
 <section id="der" aria-label="DER fleet">
   <h2>DER fleet <span class="slide">Slide 7 · Understanding DERs</span></h2>
-  <p class="section-note">Distributed Energy Resources turn consumers from passive users into producers, storage providers and flexible participants. Fleet status below is simulated.</p>
-  <div class="panel"><table id="derTable" aria-label="DER fleet table">
+  <p class="section-note">What this shows: each DER's capacity, output now and mode. <span class="tag sim">Simulated</span></p>
+  <div class="panel"><div class="table-wrap"><table id="derTable" aria-label="DER fleet table">
     <tr><th>Resource</th><th>Type</th><th>Capacity</th><th>Output now</th><th>Utilisation</th><th>Mode</th><th>Status</th></tr>
-  </table></div>
+  </table></div></div>
 </section>
 
 <section id="telemetry" aria-label="SCADA PMU AMI telemetry">
-  <h2>SCADA · PMU · AMI telemetry <span class="slide">Slides 9, 12–13 · Edge &amp; data pipeline</span></h2>
-  <p class="section-note">SCADA monitors grid equipment, PMUs stream synchronised phasor measurements, AMI smart meters report consumption with two-way communication. Data flows through validation, cleaning and storage before AI analysis (Slide 13).</p>
+  <h2>SCADA · micro-PMU · AMI telemetry <span class="slide">Slides 9, 12–13 · Edge &amp; data pipeline</span></h2>
+  <p class="section-note">What this shows: three separate data sources. At distribution/microgrid scale these are <b>micro-PMUs</b>; frequency is the wider grid / islanded-microgrid signal, not a feeder-local value. <span class="tag sim">Simulated</span></p>
   <div class="grid three">
-    <div class="panel"><h3>PMU — phasor measurement</h3><div id="pmuPanel"></div></div>
-    <div class="panel"><h3>SCADA — supervisory control</h3><div id="scadaPanel"></div></div>
-    <div class="panel"><h3>AMI — smart metering</h3><div id="amiPanel"></div></div>
+    <div class="panel"><h3>Micro-PMU — phasor measurement <span class="tag sim">Simulated</span></h3><div id="pmuPanel"></div></div>
+    <div class="panel"><h3>SCADA — supervisory control <span class="tag sim">Simulated</span></h3><div id="scadaPanel"></div></div>
+    <div class="panel"><h3>AMI — smart metering <span class="tag sim">Simulated</span></h3><div id="amiPanel"></div></div>
   </div>
 </section>
 
 <section id="architecture" aria-label="AIOps architecture">
   <h2>6-layer AIOps architecture <span class="slide">Slides 10–11 · Platform architecture</span></h2>
-  <p class="section-note">Monitor → Analyse → Predict → Optimise → Respond → Learn. Technology mapping (proposed examples): SCADA/MQTT/OPC UA acquisition, Python/Kafka processing, PostgreSQL/time-series storage, scikit-learn/TensorFlow AI, Grafana visualisation, Docker/Kubernetes infrastructure, TLS/RBAC/audit security.</p>
+  <p class="section-note">What this shows: the 6 layers and simulated health. Stack honesty: Python + scikit-learn + FastAPI + Docker + pytest CI <span class="tag impl">Implemented</span> Kafka, PostgreSQL, TensorFlow, Grafana, Kubernetes <span class="tag design">Design reference</span></p>
   <div class="panel" id="layersPanel"></div>
 </section>
 
 <section id="forecast" aria-label="Forecasting">
   <h2>AI forecasting &amp; predictive analytics <span class="slide">Slide 14 · Forecasting</span></h2>
-  <p class="section-note">Net load = load − solar − wind: the demand batteries and dispatchable generation must cover. The 24-hour forecast below recomputes live; model evidence is from the offline synthetic evaluation (seed 42).</p>
+  <p class="section-note">What this shows: next-24h net load (load − solar − wind). <b>Browser forecast = simplified JavaScript profile</b> <span class="tag sim">Simulated</span>; the Random Forest runs <b>offline in the repo</b> <span class="tag impl">Implemented</span> and its metrics are below.</p>
   <div class="panel"><canvas id="fcChart" width="1240" height="280" role="img" aria-label="24 hour forecast versus battery dispatch chart"></canvas>
     <div class="legend"><span><i style="background:#B3261E"></i>Forecast net load</span><span><i style="background:#73785B"></i>After battery dispatch</span></div>
   </div>
   <div class="panel" style="margin-top:14px"><h3>Model evidence (offline evaluation, synthetic data)</h3>
-    <table aria-label="Forecast model evidence">
+    <div class="table-wrap"><table aria-label="Forecast model evidence">
       <tr><th>Predictor</th><th>MAE kW</th><th>RMSE kW</th><th>Notes</th></tr>
       <tr><td>ML model (Random Forest)</td><td>25.92</td><td>42.744</td><td>R² 0.851, chronological hold-out</td></tr>
       <tr><td>Persistence (same hour yesterday)</td><td>43.92</td><td>57.097</td><td>Naive baseline</td></tr>
       <tr><td>Seasonal naive (same hour last week)</td><td>51.69</td><td>68.384</td><td>Naive baseline</td></tr>
-    </table>
-    <p class="note">556 train / 139 test hourly rows (695 processed). Data quality: 0 missing cells, 0 duplicate timestamps, 100% complete. Automated tests: <b>33 passed</b> (CI runs pytest plus a demo smoke test on every push).</p>
+    </table></div>
+    <p class="note"><b>Limitations:</b> synthetic seed-42 data, no real SCADA/AMI data, and beating naive baselines on our own generated data proves the pipeline works — not real-world accuracy. Weather features are simplified. 556 train / 139 test hourly rows (695 processed). Data quality: 0 missing cells, 0 duplicate timestamps, 100% complete. Automated tests: <b>33 passed</b> (CI runs pytest plus a demo smoke test on every push).</p>
   </div>
 </section>
 
 <section id="alerts-sec" aria-label="Alerts and incidents">
   <h2>Anomaly detection, alerts &amp; incidents <span class="slide">Slide 15 · Intelligent alerts</span></h2>
-  <p class="section-note">Isolation Forest plus voltage/frequency engineering-limit rules in the backend; this live simulation applies the same limit logic. Acknowledge incidents to record operator review (local state, written to the audit log).</p>
+  <p class="section-note">What this shows: limit-rule alerts live in the browser <span class="tag sim">Simulated</span>; Isolation Forest anomaly detection is in the backend repo <span class="tag impl">Implemented</span>. Acknowledge = operator reviewed it (audit-logged).</p>
   <h3 style="color:var(--mocha)">Active alerts</h3>
   <div id="alerts"></div>
   <h3 style="color:var(--mocha)">Incidents</h3>
@@ -298,17 +308,18 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 
 <section id="orchestration" aria-label="DER orchestration and load balancing">
   <h2>DER orchestration &amp; predictive load balancing <span class="slide">Slides 16–17 · Intelligent management</span></h2>
-  <p class="section-note">Energy balance = available supply − demand. The orchestration engine checks resource availability, battery SoC, equipment limits, grid constraints and user requirements before recommending a schedule. Optimisation options: linear programming, mixed-integer programming, model predictive control, genetic algorithms.</p>
+  <p class="section-note">What this shows: supply vs demand and the battery schedule. Dispatch here is <b>rule-based</b> (charge below median net load, discharge above 75th percentile) <span class="tag impl">Implemented</span>; LP / MIP / MPC / genetic algorithms <span class="tag design">Design reference</span></p>
   <div class="grid kpi" id="balanceCards"></div>
   <p class="note" id="dispatchSummary"></p>
-  <div class="panel"><table id="dispatchTable" aria-label="Battery dispatch schedule">
+  <div class="approval" id="approvalPanel" aria-label="Operator approval demo"></div>
+  <div class="panel"><div class="table-wrap"><table id="dispatchTable" aria-label="Battery dispatch schedule">
     <tr><th>Time</th><th>Forecast net load</th><th>Battery kW</th><th>Action</th><th>Grid net load</th><th>SoC %</th></tr>
-  </table></div>
+  </table></div></div>
 </section>
 
 <section id="stability" aria-label="Grid stability">
   <h2>Grid stability &amp; automated response <span class="slide">Slide 18 · Stability</span></h2>
-  <p class="section-note">Response cycle: Detect → Analyse → Recommend → Respond → Verify. Critical actions need authorised operator approval; only pre-approved actions within defined safety limits run automatically, and everything is logged.</p>
+  <p class="section-note">What this shows: voltage/frequency against limits. Nothing critical switches without operator approval (try the approval demo above). <span class="tag sim">Simulated</span></p>
   <div class="grid two">
     <div class="panel"><h3>Voltage &amp; frequency vs limits</h3>
       <div class="meter"><div class="mlabel"><span>Voltage (limits 380–420 V)</span><b id="voltVal">—</b></div>
@@ -319,7 +330,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
     </div>
     <div class="panel"><h3>Stability index (simulated)</h3>
       <div class="big-index" id="stabilityIndex">—</div>
-      <p class="note">Composite of voltage deviation, frequency deviation, feeder loading and power balance. 100 = perfectly stable operating point.</p>
+      <p class="note">Our invented composite for the demo: 100 minus penalties for voltage deviation, frequency deviation, feeder loading over 80% and high net load. Not an industry standard index. <span class="tag sim">Simulated</span></p>
       <div id="stabilityFactors"></div>
     </div>
   </div>
@@ -327,17 +338,17 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 
 <section id="sysops" aria-label="SysOps and KPIs">
   <h2>SysOps, observability &amp; performance KPIs <span class="slide">Slides 19–20 · Operations</span></h2>
-  <p class="section-note">Monitoring tells you <i>what</i> is wrong; observability (metrics, logs, traces) tells you <i>why</i>. Platform stack: Docker, Kubernetes, Terraform, Ansible, Jenkins CI/CD, Prometheus, Grafana. Values below are simulated platform telemetry.</p>
+  <p class="section-note">What this shows: platform health KPIs. Stack honesty: Docker + GitHub Actions pytest CI <span class="tag impl">Implemented</span>; Kubernetes, Terraform, Ansible, Jenkins, Prometheus, Grafana = target stack <span class="tag design">Design reference</span>. KPI values <span class="tag sim">Simulated</span></p>
   <div class="grid kpi" id="sysopsCards"></div>
 </section>
 
 <section id="security" aria-label="Cybersecurity and standards">
   <h2>Cybersecurity &amp; standards <span class="slide">Slides 21–22 · Defense-in-depth</span></h2>
-  <p class="section-note">Defense-in-depth: physical, network, device/application, data/identity and monitoring layers, protecting confidentiality, integrity, availability, authentication and accountability. Mentioning frameworks does not mean the platform is certified or compliant.</p>
+  <p class="section-note">What this shows: which controls are actually demonstrated vs planned. No certification or compliance is claimed.</p>
   <div class="grid two">
-    <div class="panel"><h3>Security controls (simulated status)</h3><div id="securityPanel"></div></div>
+    <div class="panel"><h3>Security controls — honest status</h3><div id="securityPanel"></div></div>
     <div class="panel"><h3>Standards &amp; governance</h3>
-      <table aria-label="Standards table">
+      <div class="table-wrap"><table aria-label="Standards table">
         <tr><th>Standard</th><th>Scope</th><th>Status</th></tr>
         <tr><td>IEEE 1547</td><td>DER interconnection</td><td class="status info-t">DESIGN REFERENCE</td></tr>
         <tr><td>IEC 61850</td><td>Substation automation communication</td><td class="status info-t">DESIGN REFERENCE</td></tr>
@@ -345,7 +356,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
         <tr><td>IEC 62443</td><td>Industrial control cybersecurity</td><td class="status info-t">DESIGN REFERENCE</td></tr>
         <tr><td>ISO/IEC 27001</td><td>Information security management</td><td class="status info-t">DESIGN REFERENCE</td></tr>
         <tr><td>NIST CSF 2.0</td><td>Cybersecurity risk management</td><td class="status info-t">DESIGN REFERENCE</td></tr>
-      </table>
+      </table></div>
       <p class="note">Governance: interoperability, cybersecurity, data governance and AI governance (explainability, human oversight, validation, drift monitoring).</p>
     </div>
   </div>
@@ -354,7 +365,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 
 <section id="usecase" aria-label="Use case calculator">
   <h2>End-to-end use case calculator <span class="slide">Slide 23 · Practical use case</span></h2>
-  <p class="section-note">Hypothetical worked example from the presentation — edit the inputs and the energy balance recalculates. Default: demand 100 MW, solar 35 MW, wind 25 MW, battery discharge 15 MW → remaining requirement 25 MW.</p>
+  <p class="section-note"><b>Scaled-up presentation example in MW</b> — separate from the live kW microgrid demo above. Edit inputs; default 100 MW demand, 35 solar, 25 wind, 15 battery → 25 MW remaining.</p>
   <div class="panel">
     <div class="calc">
       <div><label for="ucDemand">Total demand (MW)</label><input id="ucDemand" type="number" value="100" min="0" step="1"></div>
@@ -369,7 +380,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 
 <section id="events" aria-label="Event log">
   <h2>Event log <span class="slide">Slides 20, 25 · Observability &amp; conclusion</span></h2>
-  <p class="section-note">“Intelligent energy management depends not only on renewable generation, but on reliable data, coordinated decisions and secure operations.”</p>
+  <p class="section-note">What this shows: scenario, alert and operator actions in order. <span class="tag sim">Simulated</span></p>
   <div class="panel"><ul class="log" id="eventLog"></ul></div>
 </section>
 
@@ -397,7 +408,7 @@ function freshState(){
     windKw: 55, soc: 55, tempC: 27, voltFaultTicks: 0, freqFaultTicks: 0,
     anomalyCount: 0, incidentSeq: 0, history: [], alerts: [], incidents: [],
     lastAlertKey: {}, events: [], audit: [], ticks: 0,
-    scenario: null, scenarioTicks: 0, flisrStage: 0, flisrTicks: 0,
+    scenarios: {}, flisrStage: 0, flisrTicks: 0, approvalSeq: 1, approvalStatus: 'pending',
     amiOnline: 12480, latencyMs: 240, completeness: 99.7 };
 }
 state = freshState();
@@ -437,25 +448,26 @@ function expectedEv(h){
 }
 function scenarioMods(){
   var m = {cloudBoost:0, windFactor:1, loadAdd:0, evAdd:0, flexShed:0};
-  if(state.scenarioTicks <= 0) return m;
-  if(state.scenario === "cloudy") m.cloudBoost = 0.55;
-  if(state.scenario === "winddrop") m.windFactor = 0.25;
-  if(state.scenario === "peak"){ m.loadAdd = 95; }
-  if(state.scenario === "evsurge"){ m.evAdd = 68; m.loadAdd = 68; }
+  if(state.scenarios.cloudy) m.cloudBoost = 0.55;
+  if(state.scenarios.winddrop) m.windFactor = 0.25;
+  if(state.scenarios.peak) m.loadAdd += 95;
+  if(state.scenarios.evsurge){ m.evAdd = 68; m.loadAdd += 68; }
   return m;
 }
+function activeScenarios(){ return Object.keys(state.scenarios); }
 function step(){
   var dtMin = 5 * state.speed, dtH = dtMin / 60;
   state.ticks++;
   state.simMinutes += dtMin;
   if(state.simMinutes >= 1440){ state.simMinutes -= 1440; state.day++; }
-  if(state.scenarioTicks > 0){
-    state.scenarioTicks--;
-    if(state.scenarioTicks === 0 && state.scenario !== "feederfault"){
-      logEvent("Scenario ended: " + state.scenario + ". Returning to normal simulated operation.");
-      state.scenario = null;
+  Object.keys(state.scenarios).forEach(function(name){
+    if(name === "feederfault") return;
+    state.scenarios[name]--;
+    if(state.scenarios[name] <= 0){
+      delete state.scenarios[name];
+      logEvent("Scenario ended: " + name + ".");
     }
-  }
+  });
   // FLISR sequence: 0 none, 1 fault present, 2 isolated, 3 restored via tie, then clear
   if(state.flisrStage > 0){
     state.flisrTicks--;
@@ -468,7 +480,7 @@ function step(){
         state.flisrStage = 3; state.flisrTicks = 5;
         logEvent("FLISR: healthy F3 load restored via tie switch to Feeder F2. Supply restored to unaffected customers.");
       } else if(state.flisrStage === 3){
-        state.flisrStage = 0; state.scenario = null; state.scenarioTicks = 0;
+        state.flisrStage = 0; delete state.scenarios.feederfault;
         logEvent("FLISR complete: Feeder F3 repaired and returned to normal configuration (simulated).");
         raiseAlert("informational","flisrdone","Feeder F3 restored to normal configuration after FLISR sequence.","Review incident record and protection settings.");
       }
@@ -498,7 +510,7 @@ function step(){
   if(state.freqFaultTicks > 0){ frequency -= 0.82; state.freqFaultTicks--; }
   if(state.flisrStage === 1) voltage -= 26;
   state.amiOnline = Math.round(clamp(state.amiOnline + noise(14), 12100, 12500));
-  state.latencyMs = Math.round(clamp(240 + noise(55) + (state.scenario ? 60 : 0), 110, 720));
+  state.latencyMs = Math.round(clamp(240 + noise(55) + (activeScenarios().length ? 60 : 0), 110, 720));
   state.completeness = clamp(99.7 + noise(0.22), 97.5, 100);
   var feeders = FEEDERS.map(function(f){
     var fLoad = load * f.share;
@@ -632,16 +644,17 @@ function statusClass(s){
 }
 function render(r, fc){
   var gridBad = r.voltage > 420 || r.voltage < 380 || r.frequency < 49.5 || state.flisrStage === 1;
-  var gridWarn = !gridBad && (r.net > 390 || r.frequency > 50.5 || state.scenario);
+  var gridWarn = !gridBad && (r.net > 390 || r.frequency > 50.5 || activeScenarios().length);
   var gs = document.getElementById("gridStatus");
   gs.textContent = gridBad ? "ALARM" : (gridWarn ? "WATCH" : "NORMAL");
   gs.className = gridBad ? "bad-t" : (gridWarn ? "warn-t" : "ok");
   document.getElementById("clock").textContent =
     "Simulated time: Day " + state.day + " · " + r.time + " · " + r.temp.toFixed(1) + " °C · cloud " + Math.round(r.cloud*100) + "%";
   syncControls();
-  document.getElementById("scenarioLabel").textContent = state.scenario
-    ? "Active scenario: " + state.scenario + (state.flisrStage ? " (FLISR stage " + state.flisrStage + "/3)" : " (" + state.scenarioTicks + " ticks left)")
-    : "No scenario active.";
+  var act = activeScenarios();
+  document.getElementById("scenarioLabel").textContent = act.length
+    ? "Active: " + act.join(" + ") + (state.flisrStage ? " (FLISR stage " + state.flisrStage + "/3)" : "") + " — scenarios can overlap, click again to stop one."
+    : "No scenario active. Scenarios can overlap.";
   document.getElementById("cards").innerHTML =
     card("Solar", r.solar.toFixed(1)+" kW", "PV plant output") +
     card("Wind", r.wind.toFixed(1)+" kW", "wind farm output") +
@@ -738,7 +751,7 @@ function render(r, fc){
   ];
   document.getElementById("layersPanel").innerHTML = layers.map(function(l,i){
     var health = clamp(l[2] + noise(0.25), 90, 100);
-    return '<div class="layer"><div class="num">'+(i+1)+'</div><div><b>'+l[0]+'</b><p>'+l[1]+'</p></div>'+
+    return '<div class="layer"><div class="num">'+(i+1)+'</div><div><b>'+l[0]+'</b><p>'+l[1]+' <span class="tag sim">Simulated health</span></p></div>'+
       '<div class="health"><span class="status '+(health>97?"ok":"warn-t")+'">'+(health>97?"HEALTHY":"DEGRADED")+'</span><br><small class="note">'+health.toFixed(1)+'%</small></div></div>';
   }).join("");
   // alerts & incidents
@@ -747,13 +760,34 @@ function render(r, fc){
         return '<div class="alert '+a.level+'"><b>'+a.level.toUpperCase()+'</b> — '+a.message+
                '<br><small>'+a.recommendation+'</small></div>'; }).join("")
     : '<div class="alert">No active alerts. Grid operating within limits.</div>';
-  document.getElementById("incidents").innerHTML = state.incidents.length
+  var incSig = state.incidents.map(function(i){return i.id+i.status;}).join(",");
+  if(incSig !== render._incSig){
+    render._incSig = incSig;
+    document.getElementById("incidents").innerHTML = state.incidents.length
     ? state.incidents.map(function(i){
         var acked = i.status === "acknowledged";
         return '<div class="alert '+i.severity+'"><b>'+i.id+' · '+i.severity.toUpperCase()+'</b> — '+i.title+
                '<br><small>'+i.action+' Status: '+i.status+'.</small>'+
                '<button type="button" data-ack="'+i.id+'" '+(acked?"disabled":"")+'>'+(acked?"Acknowledged":"Acknowledge")+'</button></div>'; }).join("")
     : '<div class="alert">No open incidents.</div>';
+  }
+  var apSig = state.approvalSeq + ":" + state.approvalStatus;
+  if(apSig !== render._apSig){
+    render._apSig = apSig;
+    var ap = document.getElementById("approvalPanel");
+    if(state.approvalStatus === "pending"){
+      ap.innerHTML = "<b>Operator approval required — REC-" + state.approvalSeq + "</b> <span class='tag sim'>Simulated</span><br>" +
+        "Recommendation: discharge battery up to 150 kW at the forecast peak and arm demand response (" + r.flex.toFixed(0) + " kW flexible load). No switching happens until you decide." +
+        "<br><button type='button' class='approve' data-approve='1'>Approve dispatch</button>" +
+        "<button type='button' class='reject' data-reject='1'>Reject</button>";
+    } else {
+      ap.innerHTML = "<b>REC-" + state.approvalSeq + " " + state.approvalStatus.toUpperCase() + " by operator</b> <span class='tag sim'>Simulated</span><br>" +
+        (state.approvalStatus === "approved"
+          ? "Dispatch authorised in this demo and written to the audit log. In a real grid this is where the control command would be sent."
+          : "Recommendation rejected; platform keeps monitoring and will re-recommend if conditions worsen.") +
+        "<br><button type='button' data-newrec='1'>Request new recommendation</button>";
+    }
+  }
   // balance + dispatch
   var supply = r.solar + r.wind + (r.batteryKw < 0 ? -r.batteryKw : 0) + Math.max(0, r.gridNet);
   var balance = (r.solar + r.wind) - r.load;
@@ -809,14 +843,15 @@ function render(r, fc){
     card("CPU / Memory", Math.round(clamp(38+noise(7),12,88))+"% / "+Math.round(clamp(54+noise(5),25,90))+"%", "platform services");
   // security
   document.getElementById("securityPanel").innerHTML =
-    kv("Authentication (MFA)", "ENABLED (simulated)", "ok") +
-    kv("Access control (RBAC)", "Operator / Engineer / Viewer roles", "ok") +
-    kv("Transport encryption", "TLS 1.3 (design)", "ok") +
-    kv("OT / IT segmentation", "ENFORCED (simulated)", "ok") +
-    kv("Device authentication", "Certificates (IEC 62351 design)", "ok") +
-    kv("Audit logging", "ACTIVE — "+state.audit.length+" recent entries", "ok") +
-    kv("Backups", "Last successful: simulated daily", "ok") +
-    kv("Security incidents", "0 open (simulated)", "ok");
+    kv("Audit logging", "DEMONSTRATED in this demo <span class='tag impl'>Implemented</span>", "ok") +
+    kv("Operator approval gate", "DEMONSTRATED above <span class='tag impl'>Implemented</span>", "ok") +
+    kv("Authentication (MFA)", "PLANNED — not implemented <span class='tag design'>Design</span>", "warn-t") +
+    kv("Access control (RBAC)", "PLANNED — roles designed only <span class='tag design'>Design</span>", "warn-t") +
+    kv("Transport encryption", "TLS 1.3 target <span class='tag design'>Design</span>", "warn-t") +
+    kv("OT / IT segmentation", "PLANNED <span class='tag design'>Design</span>", "warn-t") +
+    kv("Device certificates (IEC 62351)", "NOT IMPLEMENTED <span class='tag design'>Design</span>", "warn-t") +
+    kv("Backups", "PLANNED <span class='tag design'>Design</span>", "warn-t") +
+    kv("Security incidents", "0 open <span class='tag sim'>Simulated</span>", "ok");
   document.getElementById("auditLog").innerHTML = state.audit.map(function(a){
     return "<li><time>"+a.t+"</time>"+a.msg+"</li>"; }).join("");
   document.getElementById("eventLog").innerHTML = state.events.map(function(e){
@@ -830,7 +865,7 @@ function tick(){
 function syncControls(){
   var map = {cloudy:"scCloud", winddrop:"scWind", peak:"scPeak", evsurge:"scEv", feederfault:"scFault"};
   ["scCloud","scWind","scPeak","scEv","scFault"].forEach(function(id){
-    var on = map[state.scenario] === id;
+    var on = Object.keys(map).some(function(k){ return map[k]===id && state.scenarios[k]; });
     var el = document.getElementById(id);
     el.classList.toggle("active", on);
     el.setAttribute("aria-pressed", on ? "true" : "false");
@@ -846,9 +881,15 @@ function syncControls(){
 }
 function tickOnce(){ var r = step(); render(r, forecast24()); }
 function startScenario(name, ticks, label){
-  state.scenario = name; state.scenarioTicks = ticks;
-  logEvent("Scenario started: " + label + " (synthetic test).");
-  logAudit("Operator started scenario test: " + label + " (simulated).");
+  if(state.scenarios[name]){
+    delete state.scenarios[name];
+    logEvent("Scenario stopped by operator: " + label + ".");
+  } else {
+    state.scenarios[name] = ticks;
+    logEvent("Scenario started: " + label + " (synthetic test, can overlap others).");
+    logAudit("Operator started scenario test: " + label + " (simulated).");
+  }
+  syncControls();
   if(!state.running) tickOnce();
 }
 document.getElementById("pauseBtn").addEventListener("click", function(){
@@ -878,7 +919,7 @@ document.getElementById("scPeak").addEventListener("click", function(){ startSce
 document.getElementById("scEv").addEventListener("click", function(){ startScenario("evsurge", 36, "EV surge — charging load +68 kW"); });
 document.getElementById("scFault").addEventListener("click", function(){
   if(state.flisrStage > 0) return;
-  state.scenario = "feederfault"; state.scenarioTicks = 999;
+  state.scenarios.feederfault = 999;
   state.flisrStage = 1; state.flisrTicks = 4;
   logEvent("Feeder F3 fault detected (simulated). FLISR sequence started: fault location, isolation, service restoration.");
   logAudit("Protection relay trip on Feeder F3 recorded (simulated).");
@@ -893,9 +934,26 @@ document.getElementById("incidents").addEventListener("click", function(ev){
   logEvent("Incident " + id + " acknowledged by operator.");
   tickOnce();
 });
+document.getElementById("approvalPanel").addEventListener("click", function(ev){
+  var t = ev.target;
+  if(!t || !t.getAttribute) return;
+  if(t.getAttribute("data-approve")){
+    state.approvalStatus = "approved";
+    logAudit("Operator APPROVED recommendation REC-" + state.approvalSeq + " (battery dispatch + demand response, simulated).");
+    logEvent("REC-" + state.approvalSeq + " approved by operator.");
+  } else if(t.getAttribute("data-reject")){
+    state.approvalStatus = "rejected";
+    logAudit("Operator REJECTED recommendation REC-" + state.approvalSeq + " (simulated).");
+    logEvent("REC-" + state.approvalSeq + " rejected by operator.");
+  } else if(t.getAttribute("data-newrec")){
+    state.approvalSeq++; state.approvalStatus = "pending";
+    logEvent("New recommendation REC-" + state.approvalSeq + " awaiting operator decision.");
+  } else return;
+  tickOnce();
+});
 document.getElementById("resetBtn").addEventListener("click", function(){
   var speed = state.speed;
-  state = freshState(); state.speed = speed;
+  state = freshState(); state.speed = speed; render._incSig = null; render._apSig = null;
   document.getElementById("pauseBtn").textContent = "Pause";
   document.getElementById("liveDot").className = "dot";
   document.getElementById("liveLabel").textContent = "Live";
