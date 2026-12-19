@@ -5,89 +5,108 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smart Grid AIOps Control Center — Muhammad Ibrahim</title>
 <style>
-:root{--bg:#0d1117;--bg2:#111827;--panel:#161e2b;--panel2:#1b2536;--line:#2a3648;--text:#e8e2d4;--muted:#9aa5b5;--camel:#C19A6B;--olive:#9aa87c;--cream:#F4EBDD;--green:#4ade80;--amber:#fbbf24;--red:#f87171;--blue:#60a5fa;--cyan:#22d3ee}
+:root{--bg:#F4EBDD;--bg2:#EADFC8;--panel:#FFFDF8;--panel2:#FBF3E4;--line:#DCC9A8;--text:#292722;--muted:#6B5D4A;--camel:#C19A6B;--camel-dark:#7E5A2E;--olive:#73785B;--olive-dark:#5F6549;--cream:#F4EBDD;--mocha:#493629;--green:#35702F;--amber:#8F5E00;--amber-fill:#E6A100;--red:#B3261E;--blue:#3E6B8C;--cyan:#2F6F7E}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(1100px 500px at 70% -10%,#1d2a3f 0,var(--bg) 55%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding:16px}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(900px 420px at 12% -6%,rgba(193,154,107,.28),rgba(193,154,107,0) 60%),radial-gradient(760px 380px at 96% 4%,rgba(115,120,91,.18),rgba(115,120,91,0) 60%),linear-gradient(160deg,var(--cream),#EADFC8);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding:18px;line-height:1.5}
+::selection{background:#E3CDA3;color:var(--mocha)}
 .wrap{max-width:1320px;margin:0 auto}
 a{color:var(--cyan)}
-.topbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:rgba(13,17,23,.94);border:1px solid var(--line);border-radius:14px;padding:12px 16px;backdrop-filter:blur(6px)}
-.topbar h1{font-size:clamp(17px,2.6vw,24px);margin:0;color:var(--cream)}
-.topbar .sub{width:100%;font-size:12.5px;color:var(--muted);line-height:1.5}
-.badge{display:inline-block;border-radius:999px;padding:3px 11px;font-size:11px;font-weight:800;letter-spacing:.5px;background:var(--olive);color:#10160c;vertical-align:middle}
-.badge.warn{background:var(--amber);color:#241a02}.badge.bad{background:var(--red);color:#2b0606}
-.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600}
+.topbar{position:sticky;top:10px;z-index:20;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:linear-gradient(180deg,#DDBE92,#C19A6B);border:1px solid var(--camel-dark);border-bottom:5px solid var(--mocha);border-radius:22px;padding:16px 20px;box-shadow:0 10px 24px rgba(73,54,41,.20),inset 0 1px 0 rgba(255,253,248,.55)}
+.topbar h1{font-size:clamp(17px,2.6vw,24px);margin:0;color:var(--mocha)}
+.topbar .sub{width:100%;font-size:12.5px;color:#3D2C1E;line-height:1.5}
+.badge{display:inline-block;border-radius:999px;padding:4px 12px;font-size:11px;font-weight:800;letter-spacing:.5px;background:var(--olive-dark);color:var(--cream);vertical-align:middle;box-shadow:inset 0 -2px 0 rgba(41,39,34,.25),0 2px 5px rgba(73,54,41,.20)}
+.badge.warn{background:var(--amber-fill);color:var(--mocha)}.badge.bad{background:var(--red);color:var(--cream)}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--camel-dark);background:#F8EFE0;color:var(--mocha);border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:600;box-shadow:0 2px 0 rgba(73,54,41,.16),inset 0 1px 0 #FFFDF8}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--green);animation:pulse 1.2s infinite}
 .dot.paused{background:var(--amber);animation:none}.dot.bad{background:var(--red)}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(74,222,128,.55)}70%{box-shadow:0 0 0 9px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
-nav.sections{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 4px}
-nav.sections a{font-size:12.5px;font-weight:600;text-decoration:none;color:var(--text);border:1px solid var(--line);background:var(--panel);padding:6px 12px;border-radius:999px}
-nav.sections a:hover{border-color:var(--camel);color:var(--cream)}
-.controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
-.controls button,.controls select{font:inherit;font-size:13px;font-weight:700;border-radius:8px;padding:8px 14px;cursor:pointer;border:1px solid var(--camel);background:var(--panel2);color:var(--cream)}
-.controls button:hover{border-color:var(--cream)}
-.controls button.danger{border-color:var(--red);color:var(--red)}
-.controls button.primary{background:var(--olive);color:#10160c;border-color:var(--olive)}
-.controls button.scenario{border-color:var(--blue);color:var(--blue)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(53,112,47,.55)}70%{box-shadow:0 0 0 9px rgba(53,112,47,0)}100%{box-shadow:0 0 0 0 rgba(53,112,47,0)}}
+nav.sections{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px}
+nav.sections a{font-size:12.5px;font-weight:600;text-decoration:none;color:var(--mocha);border:1.5px solid var(--camel);background:var(--panel);padding:7px 15px;border-radius:999px;box-shadow:0 2px 0 rgba(138,100,53,.28);transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+nav.sections a:hover{border-color:var(--mocha);background:#EADFC8;color:var(--mocha);transform:translateY(-2px);box-shadow:0 4px 0 rgba(73,54,41,.20),0 8px 14px rgba(73,54,41,.14)}
+nav.sections a:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(73,54,41,.22)}
+.controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;background:linear-gradient(180deg,#FFFDF8,#FBF3E4);border:1.5px solid var(--camel);border-radius:22px;padding:18px 20px;margin:14px 0 6px;box-shadow:0 8px 20px rgba(73,54,41,.10),inset 0 1px 0 #FFFDF8}
+.controls button,.controls select{font:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:9px 18px;cursor:pointer;border:1.5px solid var(--camel-dark);background:linear-gradient(180deg,#FFFDF8,#F3E5CC);color:var(--mocha);box-shadow:0 3px 0 rgba(126,90,46,.45),0 6px 12px rgba(73,54,41,.12);transition:transform .16s ease,box-shadow .16s ease,background .16s ease,border-color .16s ease}
+.controls select{appearance:none;-webkit-appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23493629' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),linear-gradient(180deg,#FFFDF8,#F3E5CC);background-repeat:no-repeat;background-position:right 15px center,0 0}
+.controls button:active,.controls select:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(126,90,46,.45),inset 0 2px 5px rgba(73,54,41,.18)}
+.controls button.active{transform:translateY(2px);background:linear-gradient(180deg,var(--olive),var(--olive-dark));border-color:var(--olive-dark);color:var(--cream);box-shadow:0 1px 0 rgba(73,54,41,.35),inset 0 3px 7px rgba(41,39,34,.30)}
+.controls button.danger.active{background:linear-gradient(180deg,#C2433B,var(--red));border-color:#8C1D18;color:#FFF6EC}
+.controls button.is-paused{background:linear-gradient(180deg,#F2C14E,var(--amber-fill));border-color:var(--amber);color:var(--mocha);box-shadow:0 1px 0 rgba(143,94,0,.5),inset 0 3px 7px rgba(73,54,41,.22);transform:translateY(2px)}
+.controls button:hover,.controls select:hover{border-color:var(--mocha);transform:translateY(-2px);box-shadow:0 5px 0 rgba(126,90,46,.40),0 12px 18px rgba(73,54,41,.16)}
+.controls button.active:hover,.controls button.is-paused:hover{transform:translateY(1px)}
+.controls button.danger{border-color:#C46A63;color:var(--red);background:linear-gradient(180deg,#FFF8F4,#F7DDD6);box-shadow:0 3px 0 rgba(179,38,30,.35),0 6px 12px rgba(73,54,41,.12)}
+.controls button.primary{background:linear-gradient(180deg,#7E8465,var(--olive-dark));color:var(--cream);border-color:var(--olive-dark);box-shadow:0 3px 0 rgba(73,54,41,.45),0 6px 12px rgba(73,54,41,.16)}
+.controls button.scenario{border-color:#7FA0B5;color:var(--blue);background:linear-gradient(180deg,#FFFDF8,#E3EBDD);box-shadow:0 3px 0 rgba(62,107,140,.35),0 6px 12px rgba(73,54,41,.12)}
 .controls label{font-size:13px;color:var(--muted);font-weight:600}
-.controls .group{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
-.controls .glabel{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--camel);font-weight:800;width:100%}
-h2{color:var(--cream);margin:26px 0 4px;font-size:19px}
-h2 .slide{font-size:11px;color:var(--camel);font-weight:800;letter-spacing:.6px;text-transform:uppercase;margin-left:8px}
+.controls .group{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.controls .glabel{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--camel-dark);font-weight:800;width:100%}
+h2{color:var(--mocha);margin:30px 0 6px;font-size:19px}
+h2::after{content:"";display:block;width:46px;height:4px;border-radius:99px;margin-top:6px;background:linear-gradient(90deg,var(--camel),var(--olive))}
+h2 .slide{font-size:11px;color:var(--camel-dark);font-weight:800;letter-spacing:.6px;text-transform:uppercase;margin-left:8px}
 .section-note{color:var(--muted);font-size:13px;margin:0 0 12px;line-height:1.55}
-.grid{display:grid;gap:14px}
+.grid{display:grid;gap:16px}
 .grid.kpi{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
 .grid.two{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
 .grid.three{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
-.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-top:4px solid var(--olive);border-radius:12px;padding:12px 14px}
+.card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1.5px solid var(--camel);border-top:5px solid var(--olive);border-radius:18px;padding:15px 17px;box-shadow:0 6px 16px rgba(73,54,41,.10),inset 0 1px 0 #FFFDF8;transition:transform .18s ease,box-shadow .18s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 12px 22px rgba(73,54,41,.15),inset 0 1px 0 #FFFDF8}
 .card span{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
-.card b{font-size:22px;display:block;color:var(--cream);margin-top:3px}
+.card b{font-size:22px;display:block;color:var(--mocha);margin-top:3px}
 .card small{color:var(--muted)}
 .card.bad{border-top-color:var(--red)}.card.bad b{color:var(--red)}
 .card.warn{border-top-color:var(--amber)}.card.warn b{color:var(--amber)}
-.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto}
-.panel h3{margin:0 0 10px;font-size:15px;color:var(--cream)}
+.panel{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1.5px solid var(--line);border-radius:20px;padding:18px 20px;overflow-x:auto;box-shadow:0 8px 20px rgba(73,54,41,.09),inset 0 1px 0 #FFFDF8}
+.panel h3{margin:0 0 10px;font-size:15px;color:var(--mocha)}
 canvas{width:100%;height:auto;display:block}
 .legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--muted);margin-top:8px}
 .legend i{display:inline-block;width:16px;height:4px;vertical-align:middle;margin-right:5px;border-radius:2px}
 table{border-collapse:collapse;width:100%;font-size:13px}
-td,th{border-bottom:1px solid var(--line);padding:6px 9px;text-align:right;white-space:nowrap}
-th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.4px}
+td,th{border-bottom:1px solid #E7DAC2;padding:6px 9px;text-align:right;white-space:nowrap}
+tbody tr:nth-child(even){background:rgba(193,154,107,.08)}
+tbody tr{transition:background .15s ease}
+tbody tr:hover{background:rgba(193,154,107,.16)}
+th{background:var(--olive);color:#FFFDF8;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px}
 td:first-child,th:first-child{text-align:left}
 .status{font-weight:800;font-size:11.5px;letter-spacing:.4px}
 .ok{color:var(--green)}.warn-t{color:var(--amber)}.bad-t{color:var(--red)}.info-t{color:var(--cyan)}
-.bar{height:8px;background:#0a0f16;border:1px solid var(--line);border-radius:99px;overflow:hidden;min-width:90px}
+.bar{height:9px;background:#EADFC8;border:1px solid var(--line);border-radius:99px;overflow:hidden;min-width:90px;box-shadow:inset 0 2px 4px rgba(73,54,41,.16)}
 .bar>i{display:block;height:100%;background:var(--olive);border-radius:99px;transition:width .6s}
-.bar>i.hot{background:var(--amber)}.bar>i.over{background:var(--red)}
-.alert{border-left:6px solid var(--olive);background:var(--panel);padding:10px 14px;margin:8px 0;border-radius:8px}
+.bar>i.hot{background:var(--amber-fill)}.bar>i.over{background:var(--red)}
+.alert{border:1.5px solid var(--line);border-left:7px solid var(--olive);background:linear-gradient(180deg,#FFFDF8,#FBF3E4);padding:12px 16px;margin:10px 0;border-radius:16px;box-shadow:0 5px 13px rgba(73,54,41,.09)}
 .alert.critical{border-color:var(--red)}.alert.warning{border-color:var(--amber)}.alert.informational{border-color:var(--camel)}
 .alert small{color:var(--muted)}
-.alert button{font:inherit;font-size:12px;font-weight:700;margin-left:10px;border-radius:7px;padding:4px 11px;cursor:pointer;border:1px solid var(--camel);background:var(--panel2);color:var(--cream)}
-.alert button[disabled]{opacity:.55;cursor:default}
+.alert button{font:inherit;font-size:12px;font-weight:700;margin-left:10px;border-radius:999px;padding:6px 15px;cursor:pointer;border:1.5px solid var(--camel-dark);background:linear-gradient(180deg,#FFFDF8,#F3E5CC);color:var(--mocha);box-shadow:0 2px 0 rgba(126,90,46,.45);transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+.alert button:hover:not([disabled]){transform:translateY(-1px);box-shadow:0 4px 0 rgba(126,90,46,.40),0 8px 13px rgba(73,54,41,.15)}
+.alert button:active:not([disabled]){transform:translateY(1px);box-shadow:0 1px 0 rgba(126,90,46,.45),inset 0 2px 5px rgba(73,54,41,.18)}
+.alert button[disabled]{opacity:.6;cursor:default;background:#EADFC8;box-shadow:inset 0 2px 5px rgba(73,54,41,.15)}
 .charge{color:var(--green);font-weight:700}.discharge{color:var(--amber);font-weight:700}.hold{color:var(--muted)}
 .note{color:var(--muted);font-size:13px;line-height:1.55}
 .meter{margin:10px 0}
 .meter .mlabel{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:5px}
-.meter .track{position:relative;height:14px;background:linear-gradient(90deg,#7f1d1d 0 12%,#14532d 12% 88%,#7f1d1d 88% 100%);border:1px solid var(--line);border-radius:99px}
-.meter .needle{position:absolute;top:-3px;width:4px;height:18px;background:var(--cream);border-radius:2px;transition:left .6s}
-.big-index{font-size:44px;font-weight:800;color:var(--cream)}
+.meter .track{position:relative;height:15px;background:linear-gradient(90deg,#D98C84 0 12%,#A9BE9A 12% 88%,#D98C84 88% 100%);border:1.5px solid var(--camel);border-radius:99px;box-shadow:inset 0 2px 5px rgba(73,54,41,.20)}
+.meter .needle{position:absolute;top:-4px;width:6px;height:21px;background:var(--mocha);border:1.5px solid var(--cream);border-radius:99px;box-shadow:0 2px 5px rgba(73,54,41,.35);transition:left .6s ease}
+.big-index{font-size:44px;font-weight:800;color:var(--mocha)}
 .layer{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
 .layer:last-child{border-bottom:none}
-.layer .num{flex:0 0 30px;height:30px;border-radius:50%;background:var(--panel);border:1px solid var(--camel);color:var(--camel);font-weight:800;display:flex;align-items:center;justify-content:center}
-.layer b{color:var(--cream)}
+.layer .num{flex:0 0 32px;height:32px;border-radius:50%;background:linear-gradient(180deg,#FFFDF8,#EADFC8);border:1.5px solid var(--camel-dark);color:var(--mocha);font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(126,90,46,.35)}
+.layer b{color:var(--mocha)}
 .layer p{margin:2px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
 .layer .health{margin-left:auto;text-align:right;flex:0 0 92px}
 .log{list-style:none;margin:0;padding:0;font-size:13px}
 .log li{padding:7px 0 7px 16px;border-left:2px solid var(--line);position:relative;color:var(--text);line-height:1.45}
-.log li::before{content:"";position:absolute;left:-5px;top:13px;width:8px;height:8px;border-radius:50%;background:var(--camel)}
+.log li::before{content:"";position:absolute;left:-6px;top:13px;width:10px;height:10px;border-radius:50%;background:var(--olive);border:2px solid var(--cream);box-shadow:0 1px 4px rgba(73,54,41,.30)}
 .log time{color:var(--muted);font-size:11.5px;margin-right:8px;font-variant-numeric:tabular-nums}
 .calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .calc label{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px;display:block}
-.calc input{width:100%;margin-top:6px;font:inherit;font-size:16px;font-weight:700;color:var(--cream);background:#0a0f16;border:1px solid var(--line);border-radius:9px;padding:9px 11px}
-.calc-out{margin-top:14px;background:#0a0f16;border:1px solid var(--line);border-radius:10px;padding:13px 15px;font-size:14.5px;line-height:1.8}
+.calc input{width:100%;margin-top:7px;font:inherit;font-size:16px;font-weight:700;color:var(--mocha);background:#FFFDF8;border:1.5px solid var(--camel);border-radius:14px;padding:11px 14px;box-shadow:inset 0 2px 5px rgba(73,54,41,.12);transition:border-color .16s ease,box-shadow .16s ease}
+.calc input:hover{border-color:var(--camel-dark)}
+.calc input:focus{outline:none;border-color:var(--olive);box-shadow:inset 0 2px 5px rgba(73,54,41,.10),0 0 0 4px rgba(115,120,91,.25)}
+.calc-out{margin-top:16px;background:#F8EFE0;border:1.5px dashed var(--camel-dark);border-radius:16px;padding:15px 18px;font-size:14.5px;line-height:1.8;color:var(--mocha)}
 footer{margin-top:30px;color:var(--muted);font-size:13px;line-height:1.6;border-top:1px solid var(--line);padding-top:16px}
 svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
-:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-@media(max-width:640px){body{padding:10px}.grid.two,.grid.three{grid-template-columns:1fr}}
+:focus-visible{outline:3px solid rgba(115,120,91,.65);outline-offset:3px;border-radius:999px}
+@media(max-width:640px){body{padding:12px}.grid.two,.grid.three{grid-template-columns:1fr}.topbar{top:6px;padding:14px 16px}.controls{padding:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -114,7 +133,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 <div class="controls" aria-label="Simulation controls">
   <div class="group">
     <span class="glabel">Simulation controls</span>
-    <button class="primary" id="pauseBtn" type="button">Pause</button>
+    <button class="primary" id="pauseBtn" type="button" aria-pressed="false">Pause</button>
     <label for="speedSel">Speed</label>
     <select id="speedSel" aria-label="Simulation speed">
       <option value="1" selected>1x (5 sim-min / sec)</option>
@@ -122,17 +141,17 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
       <option value="12">12x (1 sim-hour / sec)</option>
       <option value="60">60x</option>
     </select>
-    <button class="danger" id="voltBtn" type="button">Inject voltage fault</button>
-    <button class="danger" id="freqBtn" type="button">Inject frequency dip</button>
+    <button class="danger" id="voltBtn" type="button" aria-pressed="false">Inject voltage fault</button>
+    <button class="danger" id="freqBtn" type="button" aria-pressed="false">Inject frequency dip</button>
     <button id="resetBtn" type="button">Reset simulation</button>
   </div>
   <div class="group">
     <span class="glabel">Scenario testing (synthetic)</span>
-    <button class="scenario" id="scCloud" type="button">Cloudy day</button>
-    <button class="scenario" id="scWind" type="button">Wind drop</button>
-    <button class="scenario" id="scPeak" type="button">Peak demand</button>
-    <button class="scenario" id="scEv" type="button">EV surge</button>
-    <button class="scenario" id="scFault" type="button">Feeder fault (FLISR)</button>
+    <button class="scenario" id="scCloud" type="button" aria-pressed="false">Cloudy day</button>
+    <button class="scenario" id="scWind" type="button" aria-pressed="false">Wind drop</button>
+    <button class="scenario" id="scPeak" type="button" aria-pressed="false">Peak demand</button>
+    <button class="scenario" id="scEv" type="button" aria-pressed="false">EV surge</button>
+    <button class="scenario" id="scFault" type="button" aria-pressed="false">Feeder fault (FLISR)</button>
     <span class="note" id="scenarioLabel">No scenario active.</span>
   </div>
 </div>
@@ -143,7 +162,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
   <div class="grid kpi" id="cards"></div>
   <div class="panel" style="margin-top:14px"><h3>Live telemetry — load, solar, wind, net load</h3>
     <canvas id="liveChart" width="1240" height="300" role="img" aria-label="Live telemetry chart"></canvas>
-    <div class="legend"><span><i style="background:#F4EBDD"></i>Load</span><span><i style="background:#fbbf24"></i>Solar</span><span><i style="background:#60a5fa"></i>Wind</span><span><i style="background:#f87171"></i>Net load</span></div>
+    <div class="legend"><span><i style="background:#493629"></i>Load</span><span><i style="background:#E6A100"></i>Solar</span><span><i style="background:#3E6B8C"></i>Wind</span><span><i style="background:#B3261E"></i>Net load</span></div>
   </div>
 </section>
 
@@ -153,69 +172,69 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
   <div class="panel">
     <svg id="topoSvg" viewBox="0 0 1240 430" width="100%" role="img" aria-label="One-line diagram of utility grid, substation, feeders, solar, wind, battery, EV chargers, flexible load and homes">
       <defs>
-        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#C19A6B"/></marker>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7E5A2E"/></marker>
       </defs>
       <!-- utility -->
-      <rect x="30" y="165" width="150" height="90" rx="12" fill="#1b2536" stroke="#C19A6B"/>
-      <text x="105" y="195" text-anchor="middle" fill="#F4EBDD" font-size="15" font-weight="700">Utility grid</text>
-      <text x="105" y="218" text-anchor="middle" fill="#9aa5b5" font-size="12">import / export</text>
-      <text id="topoImport" x="105" y="240" text-anchor="middle" fill="#22d3ee" font-size="14" font-weight="700">— kW</text>
+      <rect x="30" y="165" width="150" height="90" rx="12" fill="#FFFDF8" stroke="#C19A6B"/>
+      <text x="105" y="195" text-anchor="middle" fill="#493629" font-size="15" font-weight="700">Utility grid</text>
+      <text x="105" y="218" text-anchor="middle" fill="#6B5D4A" font-size="12">import / export</text>
+      <text id="topoImport" x="105" y="240" text-anchor="middle" fill="#2F6F7E" font-size="14" font-weight="700">— kW</text>
       <!-- substation -->
-      <rect x="300" y="150" width="180" height="120" rx="12" fill="#1b2536" stroke="#9aa87c" stroke-width="2"/>
-      <text x="390" y="182" text-anchor="middle" fill="#F4EBDD" font-size="15" font-weight="700">Substation</text>
-      <text x="390" y="203" text-anchor="middle" fill="#9aa5b5" font-size="12">transformer 11 kV / 400 V</text>
-      <text id="topoSubV" x="390" y="226" text-anchor="middle" fill="#22d3ee" font-size="13" font-weight="700">— V</text>
-      <text id="topoSubF" x="390" y="246" text-anchor="middle" fill="#22d3ee" font-size="13" font-weight="700">— Hz</text>
+      <rect x="300" y="150" width="180" height="120" rx="12" fill="#FFFDF8" stroke="#73785B" stroke-width="2"/>
+      <text x="390" y="182" text-anchor="middle" fill="#493629" font-size="15" font-weight="700">Substation</text>
+      <text x="390" y="203" text-anchor="middle" fill="#6B5D4A" font-size="12">transformer 11 kV / 400 V</text>
+      <text id="topoSubV" x="390" y="226" text-anchor="middle" fill="#2F6F7E" font-size="13" font-weight="700">— V</text>
+      <text id="topoSubF" x="390" y="246" text-anchor="middle" fill="#2F6F7E" font-size="13" font-weight="700">— Hz</text>
       <line x1="180" y1="210" x2="292" y2="210" stroke="#C19A6B" stroke-width="3" marker-end="url(#arr)"/>
       <!-- feeder bus -->
       <line x1="480" y1="210" x2="560" y2="210" stroke="#C19A6B" stroke-width="3"/>
-      <line x1="560" y1="60" x2="560" y2="360" stroke="#2a3648" stroke-width="5"/>
-      <text x="560" y="42" text-anchor="middle" fill="#9aa5b5" font-size="12">feeder bus</text>
+      <line x1="560" y1="60" x2="560" y2="360" stroke="#C19A6B" stroke-width="5"/>
+      <text x="560" y="42" text-anchor="middle" fill="#6B5D4A" font-size="12">feeder bus</text>
       <!-- feeders -->
       <g font-size="13">
-        <line id="lineF1" x1="560" y1="80" x2="700" y2="80" stroke="#4ade80" stroke-width="3" marker-end="url(#arr)"/>
-        <rect id="brkF1" x="612" y="71" width="18" height="18" fill="#4ade80"/>
-        <text x="700" y="72" fill="#F4EBDD" font-weight="700">Feeder F1 · Residential North</text>
-        <text id="topoF1" x="700" y="94" fill="#9aa5b5">—</text>
+        <line id="lineF1" x1="560" y1="80" x2="700" y2="80" stroke="#35702F" stroke-width="3" marker-end="url(#arr)"/>
+        <rect id="brkF1" x="612" y="71" width="18" height="18" fill="#35702F"/>
+        <text x="700" y="72" fill="#493629" font-weight="700">Feeder F1 · Residential North</text>
+        <text id="topoF1" x="700" y="94" fill="#6B5D4A">—</text>
 
-        <line id="lineF2" x1="560" y1="160" x2="700" y2="160" stroke="#4ade80" stroke-width="3" marker-end="url(#arr)"/>
-        <rect id="brkF2" x="612" y="151" width="18" height="18" fill="#4ade80"/>
-        <text x="700" y="152" fill="#F4EBDD" font-weight="700">Feeder F2 · Commercial</text>
-        <text id="topoF2" x="700" y="174" fill="#9aa5b5">—</text>
+        <line id="lineF2" x1="560" y1="160" x2="700" y2="160" stroke="#35702F" stroke-width="3" marker-end="url(#arr)"/>
+        <rect id="brkF2" x="612" y="151" width="18" height="18" fill="#35702F"/>
+        <text x="700" y="152" fill="#493629" font-weight="700">Feeder F2 · Commercial</text>
+        <text id="topoF2" x="700" y="174" fill="#6B5D4A">—</text>
 
-        <line id="lineF3" x1="560" y1="240" x2="700" y2="240" stroke="#4ade80" stroke-width="3" marker-end="url(#arr)"/>
-        <rect id="brkF3" x="612" y="231" width="18" height="18" fill="#4ade80"/>
-        <text x="700" y="232" fill="#F4EBDD" font-weight="700">Feeder F3 · Industrial</text>
-        <text id="topoF3" x="700" y="254" fill="#9aa5b5">—</text>
+        <line id="lineF3" x1="560" y1="240" x2="700" y2="240" stroke="#35702F" stroke-width="3" marker-end="url(#arr)"/>
+        <rect id="brkF3" x="612" y="231" width="18" height="18" fill="#35702F"/>
+        <text x="700" y="232" fill="#493629" font-weight="700">Feeder F3 · Industrial</text>
+        <text id="topoF3" x="700" y="254" fill="#6B5D4A">—</text>
 
-        <line id="lineF4" x1="560" y1="320" x2="700" y2="320" stroke="#4ade80" stroke-width="3" marker-end="url(#arr)"/>
-        <rect id="brkF4" x="612" y="311" width="18" height="18" fill="#4ade80"/>
-        <text x="700" y="312" fill="#F4EBDD" font-weight="700">Feeder F4 · Residential South</text>
-        <text id="topoF4" x="700" y="334" fill="#9aa5b5">—</text>
+        <line id="lineF4" x1="560" y1="320" x2="700" y2="320" stroke="#35702F" stroke-width="3" marker-end="url(#arr)"/>
+        <rect id="brkF4" x="612" y="311" width="18" height="18" fill="#35702F"/>
+        <text x="700" y="312" fill="#493629" font-weight="700">Feeder F4 · Residential South</text>
+        <text id="topoF4" x="700" y="334" fill="#6B5D4A">—</text>
       </g>
       <!-- DERs -->
       <g font-size="13">
-        <rect x="1010" y="30" width="200" height="62" rx="10" fill="#1b2536" stroke="#fbbf24"/>
-        <text x="1110" y="55" text-anchor="middle" fill="#F4EBDD" font-weight="700">Solar PV plant</text>
-        <text id="topoSolar" x="1110" y="77" text-anchor="middle" fill="#fbbf24" font-weight="700">— kW</text>
-        <rect x="1010" y="108" width="200" height="62" rx="10" fill="#1b2536" stroke="#60a5fa"/>
-        <text x="1110" y="133" text-anchor="middle" fill="#F4EBDD" font-weight="700">Wind farm</text>
-        <text id="topoWind" x="1110" y="155" text-anchor="middle" fill="#60a5fa" font-weight="700">— kW</text>
-        <rect x="1010" y="186" width="200" height="62" rx="10" fill="#1b2536" stroke="#9aa87c"/>
-        <text x="1110" y="211" text-anchor="middle" fill="#F4EBDD" font-weight="700">Battery BESS</text>
-        <text id="topoBatt" x="1110" y="233" text-anchor="middle" fill="#9aa87c" font-weight="700">—</text>
-        <rect x="1010" y="264" width="200" height="62" rx="10" fill="#1b2536" stroke="#22d3ee"/>
-        <text x="1110" y="289" text-anchor="middle" fill="#F4EBDD" font-weight="700">EV chargers</text>
-        <text id="topoEv" x="1110" y="311" text-anchor="middle" fill="#22d3ee" font-weight="700">— kW</text>
-        <rect x="1010" y="342" width="200" height="62" rx="10" fill="#1b2536" stroke="#C19A6B"/>
-        <text x="1110" y="367" text-anchor="middle" fill="#F4EBDD" font-weight="700">Flexible load / homes</text>
-        <text id="topoFlex" x="1110" y="389" text-anchor="middle" fill="#C19A6B" font-weight="700">— kW</text>
-        <path d="M1010 61 H940 V210" fill="none" stroke="#2a3648" stroke-width="2"/>
-        <path d="M1010 139 H940" fill="none" stroke="#2a3648" stroke-width="2"/>
-        <path d="M1010 217 H940" fill="none" stroke="#2a3648" stroke-width="2"/>
-        <path d="M1010 295 H940" fill="none" stroke="#2a3648" stroke-width="2"/>
-        <path d="M1010 373 H940 V210" fill="none" stroke="#2a3648" stroke-width="2"/>
-        <line x1="940" y1="60" x2="940" y2="373" stroke="#2a3648" stroke-width="5"/>
+        <rect x="1010" y="30" width="200" height="62" rx="10" fill="#FFFDF8" stroke="#E6A100"/>
+        <text x="1110" y="55" text-anchor="middle" fill="#493629" font-weight="700">Solar PV plant</text>
+        <text id="topoSolar" x="1110" y="77" text-anchor="middle" fill="#8F5E00" font-weight="700">— kW</text>
+        <rect x="1010" y="108" width="200" height="62" rx="10" fill="#FFFDF8" stroke="#3E6B8C"/>
+        <text x="1110" y="133" text-anchor="middle" fill="#493629" font-weight="700">Wind farm</text>
+        <text id="topoWind" x="1110" y="155" text-anchor="middle" fill="#3E6B8C" font-weight="700">— kW</text>
+        <rect x="1010" y="186" width="200" height="62" rx="10" fill="#FFFDF8" stroke="#73785B"/>
+        <text x="1110" y="211" text-anchor="middle" fill="#493629" font-weight="700">Battery BESS</text>
+        <text id="topoBatt" x="1110" y="233" text-anchor="middle" fill="#5F6549" font-weight="700">—</text>
+        <rect x="1010" y="264" width="200" height="62" rx="10" fill="#FFFDF8" stroke="#2F6F7E"/>
+        <text x="1110" y="289" text-anchor="middle" fill="#493629" font-weight="700">EV chargers</text>
+        <text id="topoEv" x="1110" y="311" text-anchor="middle" fill="#2F6F7E" font-weight="700">— kW</text>
+        <rect x="1010" y="342" width="200" height="62" rx="10" fill="#FFFDF8" stroke="#C19A6B"/>
+        <text x="1110" y="367" text-anchor="middle" fill="#493629" font-weight="700">Flexible load / homes</text>
+        <text id="topoFlex" x="1110" y="389" text-anchor="middle" fill="#7E5A2E" font-weight="700">— kW</text>
+        <path d="M1010 61 H940 V210" fill="none" stroke="#C19A6B" stroke-width="2"/>
+        <path d="M1010 139 H940" fill="none" stroke="#C19A6B" stroke-width="2"/>
+        <path d="M1010 217 H940" fill="none" stroke="#C19A6B" stroke-width="2"/>
+        <path d="M1010 295 H940" fill="none" stroke="#C19A6B" stroke-width="2"/>
+        <path d="M1010 373 H940 V210" fill="none" stroke="#C19A6B" stroke-width="2"/>
+        <line x1="940" y1="60" x2="940" y2="373" stroke="#C19A6B" stroke-width="5"/>
         <line x1="700" y1="210" x2="932" y2="210" stroke="#C19A6B" stroke-width="2" stroke-dasharray="6 5"/>
       </g>
     </svg>
@@ -255,7 +274,7 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
   <h2>AI forecasting &amp; predictive analytics <span class="slide">Slide 14 · Forecasting</span></h2>
   <p class="section-note">Net load = load − solar − wind: the demand batteries and dispatchable generation must cover. The 24-hour forecast below recomputes live; model evidence is from the offline synthetic evaluation (seed 42).</p>
   <div class="panel"><canvas id="fcChart" width="1240" height="280" role="img" aria-label="24 hour forecast versus battery dispatch chart"></canvas>
-    <div class="legend"><span><i style="background:#f87171"></i>Forecast net load</span><span><i style="background:#9aa87c"></i>After battery dispatch</span></div>
+    <div class="legend"><span><i style="background:#B3261E"></i>Forecast net load</span><span><i style="background:#73785B"></i>After battery dispatch</span></div>
   </div>
   <div class="panel" style="margin-top:14px"><h3>Model evidence (offline evaluation, synthetic data)</h3>
     <table aria-label="Forecast model evidence">
@@ -271,9 +290,9 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 <section id="alerts-sec" aria-label="Alerts and incidents">
   <h2>Anomaly detection, alerts &amp; incidents <span class="slide">Slide 15 · Intelligent alerts</span></h2>
   <p class="section-note">Isolation Forest plus voltage/frequency engineering-limit rules in the backend; this live simulation applies the same limit logic. Acknowledge incidents to record operator review (local state, written to the audit log).</p>
-  <h3 style="color:var(--cream)">Active alerts</h3>
+  <h3 style="color:var(--mocha)">Active alerts</h3>
   <div id="alerts"></div>
-  <h3 style="color:var(--cream)">Incidents</h3>
+  <h3 style="color:var(--mocha)">Incidents</h3>
   <div id="incidents"></div>
 </section>
 
@@ -591,8 +610,8 @@ function drawChart(canvas, series, colors){
   ctx.font = "11px system-ui, Arial"; ctx.textAlign = "right";
   for(var g=0; g<5; g++){
     var v = lo + (hi-lo)*g/4, y = Y(v);
-    ctx.strokeStyle = "#2a3648"; ctx.beginPath(); ctx.moveTo(L,y); ctx.lineTo(W-R,y); ctx.stroke();
-    ctx.fillStyle = "#9aa5b5"; ctx.fillText(v.toFixed(0), L-6, y+4);
+    ctx.strokeStyle = "#E3D3B4"; ctx.beginPath(); ctx.moveTo(L,y); ctx.lineTo(W-R,y); ctx.stroke();
+    ctx.fillStyle = "#6B5D4A"; ctx.fillText(v.toFixed(0), L-6, y+4);
   }
   series.forEach(function(s, idx){
     ctx.strokeStyle = colors[idx]; ctx.lineWidth = 2.2; ctx.lineJoin = "round"; ctx.beginPath();
@@ -619,6 +638,7 @@ function render(r, fc){
   gs.className = gridBad ? "bad-t" : (gridWarn ? "warn-t" : "ok");
   document.getElementById("clock").textContent =
     "Simulated time: Day " + state.day + " · " + r.time + " · " + r.temp.toFixed(1) + " °C · cloud " + Math.round(r.cloud*100) + "%";
+  syncControls();
   document.getElementById("scenarioLabel").textContent = state.scenario
     ? "Active scenario: " + state.scenario + (state.flisrStage ? " (FLISR stage " + state.flisrStage + "/3)" : " (" + state.scenarioTicks + " ticks left)")
     : "No scenario active.";
@@ -643,11 +663,11 @@ function render(r, fc){
     {values: hist.map(function(x){return x.solar;})},
     {values: hist.map(function(x){return x.wind;})},
     {values: hist.map(function(x){return x.net;})}
-  ], ["#F4EBDD","#fbbf24","#60a5fa","#f87171"]);
+  ], ["#493629","#E6A100","#3E6B8C","#B3261E"]);
   drawChart(document.getElementById("fcChart"), [
     {values: fc.rows.map(function(x){return x.net;})},
     {values: fc.rows.map(function(x){return x.gridNet;})}
-  ], ["#f87171","#9aa87c"]);
+  ], ["#B3261E","#73785B"]);
   // topology
   document.getElementById("topoImport").textContent = r.gridNet.toFixed(0) + " kW";
   document.getElementById("topoSubV").textContent = r.voltage.toFixed(1) + " V";
@@ -660,7 +680,7 @@ function render(r, fc){
   r.feeders.forEach(function(f){
     document.getElementById("topo"+f.id).textContent =
       f.load.toFixed(0)+" kW · "+f.loading.toFixed(0)+"% · "+f.voltage.toFixed(0)+" V · "+f.status;
-    var col = f.status === "FAULT" ? "#f87171" : (f.status === "IN SERVICE" ? (f.loading > 95 ? "#fbbf24" : "#4ade80") : "#fbbf24");
+    var col = f.status === "FAULT" ? "#B3261E" : (f.status === "IN SERVICE" ? (f.loading > 95 ? "#8F5E00" : "#35702F") : "#8F5E00");
     document.getElementById("line"+f.id).setAttribute("stroke", col);
     document.getElementById("brk"+f.id).setAttribute("fill", col);
   });
@@ -807,6 +827,23 @@ function tick(){
   var r = step();
   render(r, forecast24());
 }
+function syncControls(){
+  var map = {cloudy:"scCloud", winddrop:"scWind", peak:"scPeak", evsurge:"scEv", feederfault:"scFault"};
+  ["scCloud","scWind","scPeak","scEv","scFault"].forEach(function(id){
+    var on = map[state.scenario] === id;
+    var el = document.getElementById(id);
+    el.classList.toggle("active", on);
+    el.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  [["voltBtn", state.voltFaultTicks > 0], ["freqBtn", state.freqFaultTicks > 0]].forEach(function(pair){
+    var el = document.getElementById(pair[0]);
+    el.classList.toggle("active", pair[1]);
+    el.setAttribute("aria-pressed", pair[1] ? "true" : "false");
+  });
+  var pb = document.getElementById("pauseBtn");
+  pb.classList.toggle("is-paused", !state.running);
+  pb.setAttribute("aria-pressed", state.running ? "false" : "true");
+}
 function tickOnce(){ var r = step(); render(r, forecast24()); }
 function startScenario(name, ticks, label){
   state.scenario = name; state.scenarioTicks = ticks;
@@ -820,6 +857,7 @@ document.getElementById("pauseBtn").addEventListener("click", function(){
   document.getElementById("liveDot").className = "dot" + (state.running ? "" : " paused");
   document.getElementById("liveLabel").textContent = state.running ? "Live" : "Paused";
   logAudit("Operator " + (state.running ? "resumed" : "paused") + " the simulation (simulated).");
+  syncControls();
 });
 document.getElementById("speedSel").addEventListener("change", function(){
   state.speed = parseInt(this.value, 10) || 1;
@@ -861,6 +899,7 @@ document.getElementById("resetBtn").addEventListener("click", function(){
   document.getElementById("pauseBtn").textContent = "Pause";
   document.getElementById("liveDot").className = "dot";
   document.getElementById("liveLabel").textContent = "Live";
+  syncControls();
   seed();
 });
 function calcUseCase(){
