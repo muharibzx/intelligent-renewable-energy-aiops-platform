@@ -30,7 +30,7 @@ operator alerts, served through a dashboard and JSON API.
 | AI forecasting & predictive analytics | `src/forecast.py` — scikit-learn Random Forest net-load forecast, MAE/RMSE/R², 24-hour recursive forecast |
 | Anomaly detection & intelligent alerts | `src/anomaly.py` — Isolation Forest + voltage/frequency engineering-limit rules; `src/alerts.py` — informational/warning/critical alerts with evidence and recommendations |
 | Battery dispatch optimisation | `src/battery.py` — charge below median net load, discharge above the 75th percentile (peak reserve), clipped by power/SoC/efficiency; operator approval required |
-| Monitoring dashboard & API | `src/app.py` + `src/dashboard.html` — FastAPI dashboard with live SVG charts at `/`, JSON API, OpenAPI docs at `/docs` |
+| Monitoring dashboard & API | `src/app.py` + `src/dashboard.html` — FastAPI dashboard with live SVG charts at `/`, JSON API, OpenAPI docs at `/api/docs` |
 | Model evidence & incidents | `src/insights.py` — naive persistence/seasonal baselines the ML model must beat, data-quality checks, and alerts converted into trackable incident records (INC-001…) |
 | Evidence charts | `src/charts.py` — dependency-free SVG charts in `docs/assets/` |
 | SysOps / deployment | `Dockerfile`, `docker-compose.yml`, `.env.example`, health check |
@@ -120,7 +120,7 @@ uvicorn src.app:app --reload
 ```
 
 Open <http://127.0.0.1:8000/> for the dashboard and
-<http://127.0.0.1:8000/docs> for interactive API documentation.
+<http://127.0.0.1:8000/api/docs> for interactive API documentation.
 
 | Endpoint | Returns |
 |---|---|
@@ -150,25 +150,50 @@ python -m pytest tests/ -v
 
 ## Results (synthetic data, seed 42)
 
-- Rows processed: **695** hourly records (30 days, after lag warm-up)
-- Forecast model: **MAE 25.92 kW, RMSE 42.74 kW, R² 0.851**
-  (chronological hold-out: 556 train / 139 test rows) — beats the naive
-  baselines: persistence-24h MAE 43.92 kW, seasonal-naive-168h MAE
-  51.69 kW (`GET /api/insights`); data quality 695 rows, 0 missing
+- Plant capacities (single source of truth, generator + dashboard):
+  solar **340 kWp**, wind **190 kW**, battery 500 kWh / 150 kW
+- Rows processed: **696** hourly records (30 days, after lag warm-up)
+- Forecast model: **MAE 25.569 kW, RMSE 42.032 kW, R² 0.8547**
+  (chronological hold-out: 556 train / 140 test rows) — beats the naive
+  baselines scored on the **same 140 test rows**: persistence-24h MAE
+  49.596 kW, seasonal-naive-168h MAE 51.203 kW (`GET /api/insights`); data quality 696 rows, 0 missing
   cells, 0 duplicate timestamps, 100% complete
-- Anomalies detected: **17** (3 critical — the injected over-voltage and
-  frequency-dip faults are caught by the engineering-limit rules)
+- Anomalies detected: **17** (3 critical). Against the 6 deliberately
+  injected faults in `src/data_generator.py`: TP 3 / FP 14 / FN 3 →
+  **precision 17.6%, recall 50.0%, F1 26.1%** (synthetic hold-out).
+  The rule layer catches the hard voltage/frequency faults; the Isolation
+  Forest over-flags normal variation at contamination 0.02 — reported
+  honestly, not tuned away.
 - Battery dispatch (500 kWh / 150 kW demo battery): forecast peak
-  **386 kW → 298 kW (−22.7%)**, 309 kWh charged / 320 kWh discharged,
+  **382 kW → 298 kW (−21.9%)**, 310 kWh charged / 307 kWh discharged,
   SoC kept inside the 20–90% window
 - Tests: **33 passed** (CI runs them plus a demo smoke test on every push)
 
-## Live dashboard snapshot
+## Live dashboard
 
-GitHub Pages snapshot (static, synthetic data):
-<https://muharibzx.github.io/intelligent-renewable-energy-aiops-platform/>
+- Live (Vercel, FastAPI root serves the same control center):
+  <https://intelligent-renewable-energy-aiops-six.vercel.app>
+- Backup (GitHub Pages, same `docs/index.html`):
+  <https://muharibzx.github.io/intelligent-renewable-energy-aiops-platform/>
 
-The interactive FastAPI dashboard runs locally with the command above.
+Both run the identical deterministic simulation (seed 42, shared clock
+origin 2026-01-01 UTC, 1 s = 5 sim-min at 1x), so two tabs opened at the
+same real time show the same values until someone interacts. Battery
+dispatch only executes after operator approval in the UI; pending/rejected
+recommendations hold. The browser forecast curve is a simplified JS
+profile — Random Forest / Isolation Forest metrics above are offline repo
+results, labelled as such on the page.
+
+## Evidence traceability
+
+| Claim | File | Test / evidence |
+|---|---|---|
+| Forecast MAE/RMSE/R² | `src/forecast.py` | `test_forecast_model_metrics_are_sane`, `models/metrics.json` |
+| Anomaly precision/recall | `src/anomaly.py` | `test_anomaly_detection_finds_injected_faults` |
+| Dispatch SoC/power limits | `src/battery.py` | `test_dispatch_respects_soc_window_and_power` |
+| Data pipeline | `src/pipeline.py` | `test_prepare_and_chronological_split` |
+| API + dashboard | `src/app.py`, `docs/index.html` | `test_health`, `test_dashboard_loads` |
+| CI | `.github/workflows/ci.yml` | 33 pytest tests + demo smoke test per push |
 
 ## Screenshots / evidence charts
 

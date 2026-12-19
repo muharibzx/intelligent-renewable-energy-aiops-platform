@@ -12,6 +12,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+# Plant nameplate capacities — the single source of truth, mirrored in
+# the dashboard diagram/DER table (docs/index.html).
+SOLAR_CAPACITY_KWP = 340.0
+WIND_CAPACITY_KW = 190.0
+
 COLUMNS = [
     "timestamp", "solar_kw", "wind_kw", "load_kw", "temperature_c",
     "cloud_cover_pct", "wind_speed_ms", "battery_soc_pct",
@@ -39,15 +44,15 @@ def generate_grid_data(days: int = 30, seed: int = 42,
 
     # Solar: bell curve peaking at 13:00, reduced by cloud cover -----------
     solar_profile = np.exp(-0.5 * ((hour - 13) / 3.4) ** 2)
-    solar = 340 * solar_profile * (1 - 0.75 * cloud / 100) \
+    solar = SOLAR_CAPACITY_KWP * solar_profile * (1 - 0.75 * cloud / 100) \
         + rng.normal(0, 5, hours)
     solar = np.where((hour < 6) | (hour > 19), rng.normal(0, 1.2, hours), solar)
     solar = np.clip(solar, 0, None)
 
     # Wind: cubic-ish response to wind speed, capped at rated power --------
-    wind = 190 * np.clip((wind_speed / 12.0) ** 2, 0, 1) \
+    wind = WIND_CAPACITY_KW * np.clip((wind_speed / 12.0) ** 2, 0, 1) \
         + rng.normal(0, 6, hours)
-    wind = np.clip(wind, 0, 200)
+    wind = np.clip(wind, 0, WIND_CAPACITY_KW)
 
     # Load: morning + evening peaks, hotter days use more ------------------
     load = (300
@@ -89,8 +94,9 @@ def generate_grid_data(days: int = 30, seed: int = 42,
         df.loc[150, "voltage_v"] = 452.0            # over-voltage event
         df.loc[151, "voltage_v"] = 447.0
         df.loc[320, "frequency_hz"] = 48.9          # frequency dip
-        df.loc[470, "solar_kw"] = 4.0               # inverter trip at midday
-        df.loc[470, "timestamp"] = df.loc[470, "timestamp"].replace(hour=13)
+        df.loc[470, "solar_kw"] = 4.0               # inverter trip, 14:00
+        # NOTE: do not move the timestamp — that created a duplicate
+        # 13:00 row which cleaning then dropped, deleting the fault.
         df.loc[600, "load_kw"] = df.loc[600, "load_kw"] * 1.85  # load spike
         df.loc[601, "load_kw"] = df.loc[601, "load_kw"] * 1.7
 

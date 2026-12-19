@@ -1,7 +1,9 @@
 """FastAPI application: operator dashboard + JSON API.
 
 Run:  uvicorn src.app:app --reload
-Then open http://127.0.0.1:8000/ for the dashboard, /docs for the API.
+Then open http://127.0.0.1:8000/ for the dashboard, /api/docs for the
+Swagger API documentation (moved off /docs so it cannot collide with
+the dashboard/docs routes).
 
 The platform state (data -> pipeline -> forecast model -> anomalies ->
 alerts) is built once and cached; it is rebuilt on process restart.
@@ -27,6 +29,9 @@ app = FastAPI(
     description="Intelligent Renewable Energy Grid Integration AIOps "
                 "Platform - functional demonstration on synthetic data.",
     version="1.2.0",
+    docs_url="/api/docs",
+    redoc_url="/api/redoc",
+    openapi_url="/api/openapi.json",
 )
 
 

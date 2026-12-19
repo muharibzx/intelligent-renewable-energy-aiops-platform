@@ -7,11 +7,11 @@ proposed in the presentation and records the engineering decisions.
 
 | # | Presentation layer | Implementation in this repo |
 |---|---|---|
-| 1 | Physical & edge integration | Simulated by `src/data_generator.py`: solar PV, wind, battery SoC, load, weather, voltage, frequency, hourly. In production this layer is inverters, turbine controllers, BMS, smart meters and IoT gateways. |
+| 1 | Physical & edge integration | Simulated by `src/data_generator.py`: solar PV (340 kWp), wind (190 kW), battery SoC, load, weather, voltage, frequency, hourly — the same nameplate capacities shown in the dashboard diagram. In production this layer is inverters, turbine controllers, BMS, smart meters and IoT gateways. |
 | 2 | Data acquisition | CSV ingestion in `src/pipeline.load_data()` (sample file in `data/`). Production equivalent: SCADA / MQTT / OPC UA feeds into the same schema. |
 | 3 | Data management | `src/pipeline.clean_data()` + `add_features()`: schema validation, de-duplication, physical sanity clips, interpolation of missing readings, lag/rolling features, net-load target. |
 | 4 | AI & intelligence | `src/forecast.py` (Random Forest net-load forecasting, MAE/RMSE/R²) and `src/anomaly.py` (Isolation Forest + engineering-limit rules). |
-| 5 | DER orchestration & optimisation | Alert-level recommendations in `src/alerts.py` (battery/dispatch checks before forecast peaks, flexible-load shifting). Full scheduling optimisation is documented future work. |
+| 5 | DER orchestration & optimisation | Implemented rule-based battery dispatch in `src/battery.py` — one policy everywhere (charge below median forecast net load, discharge above the 75th percentile, clipped by 150 kW / SoC 20–90% / efficiency) — plus alert recommendations in `src/alerts.py`. The dashboard executes dispatch only after operator approval; LP/MIP/MPC optimisation is design-reference future work. |
 | 6 | Operations, security & visualisation | FastAPI dashboard/API (`src/app.py`), Docker deployment, env-based configuration, health check. Production hardening (RBAC, MFA, TLS, audit logs) is listed under limitations. |
 
 ## Data flow
@@ -34,10 +34,10 @@ proposed in the presentation and records the engineering decisions.
 ## Model choice
 
 Random Forest was chosen over linear regression / ARIMA / LSTM for this
-dataset size (695 usable rows): it captures the non-linear daily solar/load
+dataset size (696 usable rows): it captures the non-linear daily solar/load
 patterns, needs no scaling, trains in seconds, and gives feature importances
 for explainability. Metrics on the chronological hold-out are in
-`models/metrics.json` (MAE 25.92 kW, RMSE 42.74 kW, R² 0.851 at seed 42).
+`models/metrics.json` (MAE 25.569 kW, RMSE 42.032 kW, R² 0.8547 at seed 42).
 
 ## Standards considered (from the presentation)
 

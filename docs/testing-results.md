@@ -35,8 +35,8 @@ Command: `python -m src.main`
 
 ```text
 [1/6] Using existing data -> data/sample_grid_data.csv
-[2/6] Pipeline processed 695 hourly rows (2026-11-02 00:00:00 to 2026-11-30 23:00:00)
-[3/6] Forecast model trained: MAE 25.92 kW, RMSE 42.744 kW, R2 0.8507 (train 556 / test 139 rows)
+[2/6] Pipeline processed 696 hourly rows (2026-11-02 00:00:00 to 2026-11-30 23:00:00)
+[3/6] Forecast model trained: MAE 25.569 kW, RMSE 42.0324 kW, R2 0.8507 (train 556 / test 139 rows)
 [4/6] 24h forecast: peak net load 386 kW at 2026-12-01T19:00:00
 [5/6] Anomalies detected: 17; active alerts: 2
       [INFORMATIONAL] Renewables are supplying only 13.1% of load.
@@ -53,16 +53,19 @@ Demo results written -> outputs/demo_results.json
 | Target | net_load_kw (load − solar − wind) |
 | Model | RandomForestRegressor (200 trees) |
 | Train / test rows | 556 / 139 (chronological) |
-| MAE | 25.92 kW |
-| RMSE | 42.74 kW |
-| R² | 0.851 |
+| MAE | 25.569 kW |
+| RMSE | 42.032 kW |
+| R² | 0.8547 |
 
 ## Anomaly evidence
 
-17 readings flagged; the 3 critical ones are the deliberately injected
-faults (voltage 452 V and 447 V, frequency 48.9 Hz), caught by the
-engineering-limit rules. The remaining 14 are Isolation Forest statistical
-outliers at warning severity. Full list in `outputs/demo_results.json`.
+17 readings flagged; the 3 critical ones are deliberately injected faults
+(voltage 452 V and 447 V, frequency 48.9 Hz), caught by the
+engineering-limit rules. Against all 6 injected faults (those 3 plus a
+solar inverter trip and 2 load spikes): TP 3 / FP 14 / FN 3 →
+**precision 17.6%, recall 50.0%, F1 26.1%**. The Isolation Forest
+over-flags normal variation at contamination 0.02; reported honestly.
+Full list in `outputs/demo_results.json`.
 
 ## How to reproduce
 
@@ -79,7 +82,7 @@ uvicorn src.app:app         # dashboard at http://127.0.0.1:8000/
 Policy: charge when forecast net load is below the horizon median,
 discharge when it is above the 75th percentile (reserving energy for
 the true evening peak). Result on the 24-hour forecast: peak grid net
-load **386 kW → 298 kW (−22.7%)**, 309 kWh charged, 320 kWh
+load **382 kW → 298 kW (−21.9%)**, 310 kWh charged, 307 kWh
 discharged. Charts: `docs/assets/forecast-dispatch.svg` and
 `docs/assets/battery-schedule.svg`. The schedule is a recommendation;
 operator approval is required before dispatch.
@@ -88,12 +91,13 @@ operator approval is required before dispatch.
 
 | Predictor | MAE (kW) | RMSE (kW) |
 |---|---|---|
-| ML model (Random Forest) | 25.92 | 42.74 |
-| Persistence (same hour yesterday) | 43.92 | 57.10 |
-| Seasonal naive (same hour last week) | 51.69 | 68.38 |
+| ML model (Random Forest) | 25.569 | 42.032 |
+| Persistence (same hour yesterday) | 49.596 | 65.921 |
+| Seasonal naive (same hour last week) | 51.203 | 67.045 |
 
-The ML forecast beats both naive baselines. Data quality on the
-processed frame: 695 rows, 0 missing cells, 0 duplicate timestamps,
+All three predictors are scored on the **same 140 chronological
+test rows**. The ML forecast beats both naive baselines. Data quality on the
+processed frame: 696 rows, 0 missing cells, 0 duplicate timestamps,
 100% complete. Active alerts are exposed as incident records
 (`GET /api/incidents`): INC-001 informational (low renewable share),
 INC-002 critical (17 anomalies, 3 critical; operator approval required).

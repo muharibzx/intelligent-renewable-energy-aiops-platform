@@ -15,12 +15,18 @@ def baselines(df: pd.DataFrame) -> dict:
 
     persistence_24h: net load equals the same hour yesterday.
     seasonal_naive_168h: net load equals the same hour last week.
+
+    Scored ONLY on the same chronological hold-out the Random Forest is
+    scored on (final 20% of rows — 139 rows for the seed-42 dataset), so
+    the comparison is like-for-like. Lag predictions may read pre-test
+    history, exactly as a real forecaster would.
     """
-    y = df["net_load_kw"]
+    y = df["net_load_kw"].reset_index(drop=True)
+    split_at = int(len(y) * 0.8)
     out: dict = {}
     for name, lag in [("persistence_24h", 24), ("seasonal_naive_168h", 168)]:
         pred = y.shift(lag)
-        mask = pred.notna()
+        mask = pred.notna() & (y.index >= split_at)
         if not mask.any():
             out[name] = {"mae_kw": None, "rmse_kw": None, "rows_compared": 0}
             continue

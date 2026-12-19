@@ -118,6 +118,12 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 .approval button.approve{background:linear-gradient(180deg,#7E8465,var(--olive-dark));color:var(--cream);border-color:var(--olive-dark)}
 .approval button.reject{border-color:#C46A63;color:var(--red)}
 .approval button[disabled]{opacity:.65;cursor:default}
+.limits{background:linear-gradient(180deg,#FFF8EA,#FBF3E4);border:1.5px dashed var(--camel-dark);border-radius:20px;padding:14px 20px;margin:14px 0 2px;font-size:13px;color:#3D2C1E;box-shadow:0 6px 16px rgba(73,54,41,.08)}
+.limits b{color:var(--mocha)} .chart-badge{display:inline-block;background:#F7DDD6;border:1.5px solid var(--red);color:#7A1712;border-radius:999px;padding:5px 14px;font-size:12px;font-weight:800;margin-bottom:10px}
+details.future{margin-top:10px}details.future summary{cursor:pointer;font-weight:800;color:var(--camel-dark);font-size:13px}
+.featbar{display:flex;align-items:center;gap:10px;font-size:12.5px;margin:5px 0}.featbar span{width:170px;color:var(--muted)}
+.featbar .bar{flex:1}.exportbtn{font:inherit;font-size:12.5px;font-weight:700;border-radius:999px;padding:7px 16px;cursor:pointer;border:1.5px solid var(--camel-dark);background:linear-gradient(180deg,#FFFDF8,#F3E5CC);color:var(--mocha);box-shadow:0 3px 0 rgba(126,90,46,.45)}
+tr.executing td{background:rgba(115,120,91,.14)}tr.holdrow td{color:var(--muted)}
 @media(max-width:640px){body{padding:12px}.grid.two,.grid.three{grid-template-columns:1fr}.topbar{top:6px;padding:14px 16px}.controls{padding:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -129,7 +135,8 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
   <h1>Smart Grid AIOps Control Center <span class="badge">LIVE SIMULATION · SYNTHETIC DATA</span></h1>
   <span class="pill"><span class="dot" id="liveDot" aria-hidden="true"></span><span id="liveLabel">Live</span></span>
   <span class="pill">Grid status: <b id="gridStatus" class="ok">NORMAL</b></span>
-  <span class="pill" id="clock">Simulated time: —</span>
+  <span class="pill" id="clock">Simulated time: initializing simulation…</span>
+  <span class="pill">Deterministic seed 42 · clock origin 2026-01-01 UTC · 1 s = 5 sim-min at 1x</span>
   <span class="pill">Operator approval: <b class="warn-t">REQUIRED</b> for critical actions</span>
   <p class="sub">Intelligent Renewable Energy Grid Integration AIOps Platform — DER orchestration, predictive load balancing and automated grid stability management. This is a <b>microgrid-scale demo in kW</b> running in your browser on synthetic data — not a live utility grid. Solar and wind connect through inverters to the microgrid bus. The platform recommends; the authorised operator decides.<br><span class="tag impl">Implemented</span> working in this repo/demo &nbsp;<span class="tag sim">Simulated</span> synthetic values shown live &nbsp;<span class="tag design">Design reference</span> proposed for a real deployment, not built here</p>
 </header>
@@ -139,6 +146,13 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
   <a href="#forecast">AI, alerts &amp; approval</a><a href="#orchestration">Operations &amp; stability</a>
   <a href="#security">Security &amp; use case</a>
 </nav>
+
+<div class="limits" role="note" aria-label="Limitations">
+  <b>Read this first — limitations.</b> Synthetic data only (seed 42); no real SCADA/AMI/IoT feed, no physical equipment connection, no authentication.
+  The live curve is a simplified JavaScript profile; the Random Forest and Isolation Forest run offline in the repo.
+  Battery dispatch is rule-based and only executes after operator approval below. Two tabs opened at the same real time show the same values
+  (deterministic seed + shared clock origin) until someone interacts. <span class="tag sim">Simulated</span>
+</div>
 
 <div class="controls" aria-label="Simulation controls">
   <div class="group">
@@ -168,11 +182,11 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 
 <section id="overview" aria-label="Key performance indicators">
   <h2>Grid overview <span class="slide">Slides 3–6 · Problem &amp; objectives</span></h2>
-  <p class="section-note">What this shows: the live microgrid in kW — generation, demand and net load right now. <span class="tag sim">Simulated</span></p>
+  <p class="section-note">What this shows: the live microgrid in kW — generation, demand and net load right now. <b>Renewable share = (solar + wind) / load × 100</b> (share of current load, not of generation). <span class="tag sim">Simulated</span></p>
   <div class="grid kpi" id="cards"></div>
   <div class="panel" style="margin-top:14px"><h3>Live telemetry — load, solar, wind, net load</h3>
     <canvas id="liveChart" width="1240" height="300" role="img" aria-label="Live telemetry chart"></canvas>
-    <div class="legend"><span><i style="background:#493629"></i>Load</span><span><i style="background:#E6A100"></i>Solar</span><span><i style="background:#3E6B8C"></i>Wind</span><span><i style="background:#B3261E"></i>Net load</span></div>
+    <div class="legend"><span>Time (simulated) →</span><span><i style="background:#493629"></i>Load</span><span><i style="background:#E6A100"></i>Solar</span><span><i style="background:#3E6B8C"></i>Wind</span><span><i style="background:#B3261E"></i>Net load</span></div>
   </div>
 </section>
 
@@ -188,13 +202,13 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
       <rect x="30" y="165" width="150" height="90" rx="12" fill="#FFFDF8" stroke="#C19A6B"/>
       <text x="105" y="195" text-anchor="middle" fill="#493629" font-size="15" font-weight="700">Utility grid</text>
       <text x="105" y="218" text-anchor="middle" fill="#6B5D4A" font-size="12">import / export</text>
-      <text id="topoImport" x="105" y="240" text-anchor="middle" fill="#2F6F7E" font-size="14" font-weight="700">— kW</text>
+      <text id="topoImport" x="105" y="240" text-anchor="middle" fill="#2F6F7E" font-size="14" font-weight="700">initializing…</text>
       <!-- substation -->
       <rect x="300" y="150" width="180" height="120" rx="12" fill="#FFFDF8" stroke="#73785B" stroke-width="2"/>
       <text x="390" y="182" text-anchor="middle" fill="#493629" font-size="15" font-weight="700">Substation</text>
       <text x="390" y="203" text-anchor="middle" fill="#6B5D4A" font-size="12">transformer 11 kV / 400 V</text>
-      <text id="topoSubV" x="390" y="226" text-anchor="middle" fill="#2F6F7E" font-size="13" font-weight="700">— V</text>
-      <text id="topoSubF" x="390" y="246" text-anchor="middle" fill="#2F6F7E" font-size="13" font-weight="700">— Hz</text>
+      <text id="topoSubV" x="390" y="226" text-anchor="middle" fill="#2F6F7E" font-size="13" font-weight="700">initializing…</text>
+      <text id="topoSubF" x="390" y="246" text-anchor="middle" fill="#2F6F7E" font-size="13" font-weight="700">initializing…</text>
       <line x1="180" y1="210" x2="292" y2="210" stroke="#C19A6B" stroke-width="3" marker-end="url(#arr)"/>
       <!-- feeder bus -->
       <line x1="480" y1="210" x2="560" y2="210" stroke="#C19A6B" stroke-width="3"/>
@@ -205,40 +219,40 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
         <line id="lineF1" x1="560" y1="80" x2="700" y2="80" stroke="#35702F" stroke-width="3" marker-end="url(#arr)"/>
         <rect id="brkF1" x="612" y="71" width="18" height="18" fill="#35702F"/>
         <text x="700" y="72" fill="#493629" font-weight="700">Feeder F1 · Residential North</text>
-        <text id="topoF1" x="700" y="94" fill="#6B5D4A">—</text>
+        <text id="topoF1" x="700" y="94" fill="#6B5D4A">initializing…</text>
 
         <line id="lineF2" x1="560" y1="160" x2="700" y2="160" stroke="#35702F" stroke-width="3" marker-end="url(#arr)"/>
         <rect id="brkF2" x="612" y="151" width="18" height="18" fill="#35702F"/>
         <text x="700" y="152" fill="#493629" font-weight="700">Feeder F2 · Commercial</text>
-        <text id="topoF2" x="700" y="174" fill="#6B5D4A">—</text>
+        <text id="topoF2" x="700" y="174" fill="#6B5D4A">initializing…</text>
 
         <line id="lineF3" x1="560" y1="240" x2="700" y2="240" stroke="#35702F" stroke-width="3" marker-end="url(#arr)"/>
         <rect id="brkF3" x="612" y="231" width="18" height="18" fill="#35702F"/>
         <text x="700" y="232" fill="#493629" font-weight="700">Feeder F3 · Industrial</text>
-        <text id="topoF3" x="700" y="254" fill="#6B5D4A">—</text>
+        <text id="topoF3" x="700" y="254" fill="#6B5D4A">initializing…</text>
 
         <line id="lineF4" x1="560" y1="320" x2="700" y2="320" stroke="#35702F" stroke-width="3" marker-end="url(#arr)"/>
         <rect id="brkF4" x="612" y="311" width="18" height="18" fill="#35702F"/>
         <text x="700" y="312" fill="#493629" font-weight="700">Feeder F4 · Residential South</text>
-        <text id="topoF4" x="700" y="334" fill="#6B5D4A">—</text>
+        <text id="topoF4" x="700" y="334" fill="#6B5D4A">initializing…</text>
       </g>
       <!-- DERs -->
       <g font-size="13">
         <rect x="1010" y="30" width="200" height="62" rx="10" fill="#FFFDF8" stroke="#E6A100"/>
         <text x="1110" y="55" text-anchor="middle" fill="#493629" font-weight="700">Solar PV plant</text>
-        <text id="topoSolar" x="1110" y="77" text-anchor="middle" fill="#8F5E00" font-weight="700">— kW</text>
+        <text id="topoSolar" x="1110" y="77" text-anchor="middle" fill="#8F5E00" font-weight="700">initializing…</text>
         <rect x="1010" y="108" width="200" height="62" rx="10" fill="#FFFDF8" stroke="#3E6B8C"/>
         <text x="1110" y="133" text-anchor="middle" fill="#493629" font-weight="700">Wind farm</text>
-        <text id="topoWind" x="1110" y="155" text-anchor="middle" fill="#3E6B8C" font-weight="700">— kW</text>
+        <text id="topoWind" x="1110" y="155" text-anchor="middle" fill="#3E6B8C" font-weight="700">initializing…</text>
         <rect x="1010" y="186" width="200" height="62" rx="10" fill="#FFFDF8" stroke="#73785B"/>
         <text x="1110" y="211" text-anchor="middle" fill="#493629" font-weight="700">Battery BESS</text>
-        <text id="topoBatt" x="1110" y="233" text-anchor="middle" fill="#5F6549" font-weight="700">—</text>
+        <text id="topoBatt" x="1110" y="233" text-anchor="middle" fill="#5F6549" font-weight="700">initializing…</text>
         <rect x="1010" y="264" width="200" height="62" rx="10" fill="#FFFDF8" stroke="#2F6F7E"/>
         <text x="1110" y="289" text-anchor="middle" fill="#493629" font-weight="700">EV chargers</text>
-        <text id="topoEv" x="1110" y="311" text-anchor="middle" fill="#2F6F7E" font-weight="700">— kW</text>
+        <text id="topoEv" x="1110" y="311" text-anchor="middle" fill="#2F6F7E" font-weight="700">initializing…</text>
         <rect x="1010" y="342" width="200" height="62" rx="10" fill="#FFFDF8" stroke="#C19A6B"/>
         <text x="1110" y="367" text-anchor="middle" fill="#493629" font-weight="700">Flexible load / homes</text>
-        <text id="topoFlex" x="1110" y="389" text-anchor="middle" fill="#7E5A2E" font-weight="700">— kW</text>
+        <text id="topoFlex" x="1110" y="389" text-anchor="middle" fill="#7E5A2E" font-weight="700">initializing…</text>
         <path d="M1010 61 H940 V210" fill="none" stroke="#C19A6B" stroke-width="2"/>
         <path d="M1010 139 H940" fill="none" stroke="#C19A6B" stroke-width="2"/>
         <path d="M1010 217 H940" fill="none" stroke="#C19A6B" stroke-width="2"/>
@@ -276,30 +290,42 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 
 <section id="architecture" aria-label="AIOps architecture">
   <h2>6-layer AIOps architecture <span class="slide">Slides 10–11 · Platform architecture</span></h2>
-  <p class="section-note">What this shows: the 6 layers and simulated health. Stack honesty: Python + scikit-learn + FastAPI + Docker + pytest CI <span class="tag impl">Implemented</span> Kafka, PostgreSQL, TensorFlow, Grafana, Kubernetes <span class="tag design">Design reference</span></p>
+  <p class="section-note">What this shows: the 6 layers and what is actually built in each (no invented health percentages). Stack honesty: Python + scikit-learn + FastAPI + Docker + pytest CI <span class="tag impl">Implemented</span>
+  <details class="future"><summary>Future production reference architecture (design only — not built here)</summary>
+  Kafka, PostgreSQL, TensorFlow, Grafana, Kubernetes, Terraform, Ansible, Jenkins, Prometheus — proposed for a real utility deployment. <span class="tag design">Design reference</span></details></p>
   <div class="panel" id="layersPanel"></div>
 </section>
 
 <section id="forecast" aria-label="Forecasting">
   <h2>AI forecasting &amp; predictive analytics <span class="slide">Slide 14 · Forecasting</span></h2>
   <p class="section-note">What this shows: next-24h net load (load − solar − wind). <b>Browser forecast = simplified JavaScript profile</b> <span class="tag sim">Simulated</span>; the Random Forest runs <b>offline in the repo</b> <span class="tag impl">Implemented</span> and its metrics are below.</p>
-  <div class="panel"><canvas id="fcChart" width="1240" height="280" role="img" aria-label="24 hour forecast versus battery dispatch chart"></canvas>
+  <div class="panel"><span class="chart-badge">CURVE SHOWN: simplified JS profile (Simulated) · METRICS BELOW: offline Random Forest (Implemented) — not the same model</span>
+  <canvas id="fcChart" width="1240" height="280" role="img" aria-label="24 hour forecast versus battery dispatch chart"></canvas>
     <div class="legend"><span><i style="background:#B3261E"></i>Forecast net load</span><span><i style="background:#73785B"></i>After battery dispatch</span></div>
   </div>
   <div class="panel" style="margin-top:14px"><h3>Model evidence (offline evaluation, synthetic data)</h3>
     <div class="table-wrap"><table aria-label="Forecast model evidence">
       <tr><th>Predictor</th><th>MAE kW</th><th>RMSE kW</th><th>Notes</th></tr>
-      <tr><td>ML model (Random Forest)</td><td>25.92</td><td>42.744</td><td>R² 0.851, chronological hold-out</td></tr>
-      <tr><td>Persistence (same hour yesterday)</td><td>43.92</td><td>57.097</td><td>Naive baseline</td></tr>
-      <tr><td>Seasonal naive (same hour last week)</td><td>51.69</td><td>68.384</td><td>Naive baseline</td></tr>
+      <tr><td>ML model (Random Forest, 140 test rows)</td><td>25.569</td><td>42.032</td><td>R² 0.8547, chronological hold-out</td></tr>
+      <tr><td>Persistence (same hour yesterday, same 140 test rows)</td><td>49.596</td><td>65.921</td><td>Naive baseline</td></tr>
+      <tr><td>Seasonal naive (same hour last week, same 140 test rows)</td><td>51.203</td><td>67.045</td><td>Naive baseline</td></tr>
     </table></div>
-    <p class="note"><b>Limitations:</b> synthetic seed-42 data, no real SCADA/AMI data, and beating naive baselines on our own generated data proves the pipeline works — not real-world accuracy. Weather features are simplified. 556 train / 139 test hourly rows (695 processed). Data quality: 0 missing cells, 0 duplicate timestamps, 100% complete. Automated tests: <b>33 passed</b> (CI runs pytest plus a demo smoke test on every push).</p>
+    <h3 style="margin-top:16px">Random Forest feature importance (real, from <code>models/metrics.json</code>)</h3>
+    <div id="featureImportance"></div>
+    <p class="note"><b>Limitations:</b> synthetic seed-42 data, no real SCADA/AMI data, and beating naive baselines on our own generated data proves the pipeline works — not real-world accuracy. Weather features are simplified. 556 train / 140 test hourly rows (696 processed). Data quality: 0 missing cells, 0 duplicate timestamps, 100% complete. Automated tests: <b>33 passed</b> (CI runs pytest plus a demo smoke test on every push).</p>
   </div>
 </section>
 
 <section id="alerts-sec" aria-label="Alerts and incidents">
   <h2>Anomaly detection, alerts &amp; incidents <span class="slide">Slide 15 · Intelligent alerts</span></h2>
   <p class="section-note">What this shows: limit-rule alerts live in the browser <span class="tag sim">Simulated</span>; Isolation Forest anomaly detection is in the backend repo <span class="tag impl">Implemented</span>. Acknowledge = operator reviewed it (audit-logged).</p>
+  <div class="panel"><h3>Isolation Forest evaluation — real numbers, synthetic hold-out <span class="tag impl">Implemented</span></h3>
+  <p class="note">Computed by running the repo pipeline (<code>src/anomaly.py</code>, seed 42, 696 processed rows) against the 6 deliberately injected faults in
+  <code>src/data_generator.py</code> (2 over-voltage, 1 frequency dip, 1 inverter trip, 2 load spikes):
+  flagged 17 · true positives 3 · false positives 14 · false negatives 3 →
+  <b>precision 17.6%</b> · <b>recall 50.0%</b> · <b>F1 26.1%</b>.
+  Honest reading: the rule layer catches the hard voltage/frequency faults; the Isolation Forest over-flags normal variation at contamination 0.02.
+  This demonstrates the detection pipeline, not production-grade tuning.</p></div>
   <h3 style="color:var(--mocha)">Active alerts</h3>
   <div id="alerts"></div>
   <h3 style="color:var(--mocha)">Incidents</h3>
@@ -308,12 +334,24 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 
 <section id="orchestration" aria-label="DER orchestration and load balancing">
   <h2>DER orchestration &amp; predictive load balancing <span class="slide">Slides 16–17 · Intelligent management</span></h2>
-  <p class="section-note">What this shows: supply vs demand and the battery schedule. Dispatch here is <b>rule-based</b> (charge below median net load, discharge above 75th percentile) <span class="tag impl">Implemented</span>; LP / MIP / MPC / genetic algorithms <span class="tag design">Design reference</span></p>
+  <p class="section-note">What this shows: supply vs demand and the battery schedule. Dispatch uses <b>one rule everywhere</b> — live, forecast, scenarios and backend <code>src/battery.py</code>: charge below median forecast net load (×0.95), discharge above the 75th percentile (×1.15) <span class="tag impl">Implemented</span>; LP / MIP / MPC / genetic algorithms <span class="tag design">Design reference</span>.
+  Battery model: 500 kWh, 150 kW, SoC window 20–90%, 92% round-trip efficiency applied on charge, identical to backend <code>src/battery.py</code>;
+  power is clamped to available energy/headroom every step, so SoC can never leave the window.
+  <b>Pending or rejected recommendation = battery holds; only an approved recommendation executes.</b></p>
   <div class="grid kpi" id="balanceCards"></div>
   <p class="note" id="dispatchSummary"></p>
   <div class="approval" id="approvalPanel" aria-label="Operator approval demo"></div>
   <div class="panel"><div class="table-wrap"><table id="dispatchTable" aria-label="Battery dispatch schedule">
-    <tr><th>Time</th><th>Forecast net load</th><th>Battery kW</th><th>Action</th><th>Grid net load</th><th>SoC %</th></tr>
+    <tr><th>Time</th><th>Forecast net load</th><th>Battery kW</th><th>Action</th><th>Status</th><th>Grid net load</th><th>SoC %</th></tr>
+  </table></div></div>
+</section>
+
+<section id="scenarios-results" aria-label="Scenario evaluation results">
+  <h2>Scenario evaluation results <span class="slide">Slide 24 · Expected results</span></h2>
+  <p class="section-note">What this shows: each scenario run through the same deterministic profile model in your browser (seed 42, cloud 25%).
+  Illustrative simulation results computed in JS — not measured on a real grid. <span class="tag sim">Simulated</span></p>
+  <div class="panel"><div class="table-wrap"><table id="scenarioTable" aria-label="Scenario results table">
+    <tr><th>Scenario</th><th>Peak net load before</th><th>Peak after approved dispatch</th><th>Min voltage</th><th>Recovery</th></tr>
   </table></div></div>
 </section>
 
@@ -328,9 +366,12 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
         <div class="track"><div class="needle" id="freqNeedle" style="left:50%"></div></div></div>
       <p class="note" id="stabilityNote"></p>
     </div>
-    <div class="panel"><h3>Stability index (simulated)</h3>
-      <div class="big-index" id="stabilityIndex">—</div>
-      <p class="note">Our invented composite for the demo: 100 minus penalties for voltage deviation, frequency deviation, feeder loading over 80% and high net load. Not an industry standard index. <span class="tag sim">Simulated</span></p>
+    <div class="panel"><h3>Hard operating envelopes (these matter first)</h3>
+      <p class="note">Voltage 380–420 V · Frequency 49.5–50.5 Hz · Feeder loading &lt; 95% · Battery SoC 20–90% · Critical actions need operator approval.
+      No control action keys off the score below — it is a UI summary only.</p>
+      <h3>Demo health score (non-standard heuristic)</h3>
+      <div class="big-index" id="stabilityIndex">initializing…</div>
+      <p class="note">Our invented composite for the demo (renamed from “stability index” after external review): 100 minus penalties for voltage deviation, frequency deviation, feeder loading over 80% and high net load. Not an industry standard index. <span class="tag sim">Simulated</span></p>
       <div id="stabilityFactors"></div>
     </div>
   </div>
@@ -338,7 +379,9 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 
 <section id="sysops" aria-label="SysOps and KPIs">
   <h2>SysOps, observability &amp; performance KPIs <span class="slide">Slides 19–20 · Operations</span></h2>
-  <p class="section-note">What this shows: platform health KPIs. Stack honesty: Docker + GitHub Actions pytest CI <span class="tag impl">Implemented</span>; Kubernetes, Terraform, Ansible, Jenkins, Prometheus, Grafana = target stack <span class="tag design">Design reference</span>. KPI values <span class="tag sim">Simulated</span></p>
+  <p class="section-note">What this shows: platform health KPIs. Stack honesty: Docker + GitHub Actions pytest CI <span class="tag impl">Implemented</span>.
+  <details class="future"><summary>Future production reference stack (design only)</summary>Kubernetes, Terraform, Ansible, Jenkins, Prometheus, Grafana = target stack for a real deployment. <span class="tag design">Design reference</span></details>
+  Fake ops numbers (availability, MTTR, CPU, latency) were deleted after external review — only real offline evidence and clearly-labelled session values remain. <span class="tag sim">Simulated</span></p>
   <div class="grid kpi" id="sysopsCards"></div>
 </section>
 
@@ -360,7 +403,9 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
       <p class="note">Governance: interoperability, cybersecurity, data governance and AI governance (explainability, human oversight, validation, drift monitoring).</p>
     </div>
   </div>
-  <div class="panel" style="margin-top:14px"><h3>Audit log (simulated)</h3><ul class="log" id="auditLog"></ul></div>
+  <div class="panel" style="margin-top:14px"><h3>Audit log (in-memory demo — resets on refresh, not production audit logging)</h3>
+  <button type="button" class="exportbtn" id="exportAuditBtn">Export audit log (JSON)</button>
+  <ul class="log" id="auditLog"></ul></div>
 </section>
 
 <section id="usecase" aria-label="Use case calculator">
@@ -376,6 +421,17 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
     <div class="calc-out" id="ucOut" aria-live="polite"></div>
     <p class="note">Six steps: data collection → data processing → AI forecasting → anomaly detection → DER coordination → monitoring &amp; evaluation. Actual battery contribution depends on SoC, power rating, operating limits and grid requirements. Expected results are evaluated by simulation/pilot, not claimed as measured (Slide 24).</p>
   </div>
+</section>
+
+<section id="evidence" aria-label="Evidence and traceability">
+  <h2>Evidence &amp; traceability <span class="slide">Slides 24–25 · Evaluation &amp; conclusion</span></h2>
+  <p class="section-note">What this shows: every claim mapped to the repo file and test that proves it.
+  CI: <a href="https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/actions">GitHub Actions runs</a> (pytest 33 tests + demo smoke test on every push).
+  Metrics: <a href="https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/blob/main/models/metrics.json"><code>models/metrics.json</code></a> ·
+  Demo output: <a href="https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/blob/main/outputs/demo_results.json"><code>outputs/demo_results.json</code></a> <span class="tag impl">Implemented</span></p>
+  <div class="panel"><div class="table-wrap"><table aria-label="Evidence traceability table">
+    <tr><th>Slide</th><th>Section here</th><th>Repo file</th><th>Test</th></tr><tr><td>Slides 9, 12–13</td><td>Topology & telemetry</td><td><a href="https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/blob/main/src/pipeline.py"><code>src/pipeline.py</code></a></td><td><a href="https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/blob/main/tests/test_pipeline.py"><code>tests/test_pipeline.py</code></a> · test_prepare_and_chronological_split</td></tr><tr><td>Slide 14</td><td>AI forecasting</td><td><a href="https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/blob/main/src/forecast.py"><code>src/forecast.py</code></a></td><td><a href="https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/blob/main/tests/test_forecast_anomaly_alerts.py"><code>tests/test_forecast_anomaly_alerts.py</code></a> · test_forecast_model_metrics_are_sane</td></tr><tr><td>Slide 15</td><td>Anomaly & alerts</td><td><a href="https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/blob/main/src/anomaly.py"><code>src/anomaly.py</code></a></td><td><a href="https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/blob/main/tests/test_forecast_anomaly_alerts.py"><code>tests/test_forecast_anomaly_alerts.py</code></a> · test_anomaly_detection_finds_injected_faults</td></tr><tr><td>Slides 16–17</td><td>Orchestration & dispatch</td><td><a href="https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/blob/main/src/battery.py"><code>src/battery.py</code></a></td><td><a href="https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/blob/main/tests/test_battery_charts.py"><code>tests/test_battery_charts.py</code></a> · test_dispatch_respects_soc_window_and_power</td></tr><tr><td>Slides 19–20</td><td>SysOps & KPIs</td><td><a href="https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/blob/main/src/insights.py"><code>src/insights.py</code></a></td><td><a href="https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/blob/main/tests/test_insights.py"><code>tests/test_insights.py</code></a> · test_baselines_match_known_lags</td></tr><tr><td>Slides 21–22</td><td>Security & standards</td><td><a href="https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/blob/main/docs/architecture.md"><code>docs/architecture.md</code></a></td><td><a href="https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/blob/main/tests/test_api.py"><code>tests/test_api.py</code></a> · test_health</td></tr><tr><td>Whole demo</td><td>Control center (this page)</td><td><a href="https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/blob/main/docs/index.html"><code>docs/index.html</code></a></td><td><a href="https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/blob/main/tests/test_api.py"><code>tests/test_api.py</code></a> · test_dashboard_loads</td></tr><tr><td>Deployment</td><td>FastAPI + Docker + CI</td><td><a href="https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/blob/main/Dockerfile"><code>Dockerfile</code></a></td><td><a href="https://github.com/muharibzx/intelligent-renewable-energy-aiops-platform/blob/main/.github/workflows/ci.yml"><code>.github/workflows/ci.yml</code></a> · pytest + demo smoke test</td></tr>
+  </table></div></div>
 </section>
 
 <section id="events" aria-label="Event log">
@@ -395,7 +451,9 @@ svg text{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 <script>
 "use strict";
 var TICK_MS = 1000;
-var BATTERY_KWH = 500, BATTERY_KW = 150, SOC_MIN = 20, SOC_MAX = 90;
+var BATTERY_KWH = 500, BATTERY_KW = 150, SOC_MIN = 20, SOC_MAX = 90, BATT_EFF = 0.92 // round-trip, applied on charge — identical to src/battery.py;
+var SIM_SEED = 42, CLOCK_EPOCH_MS = Date.UTC(2026,0,1);
+var SOLAR_KWP = 340, WIND_KW = 190; // nameplate capacities, identical to the CSV generator
 var FEEDERS = [
   {id:"F1", name:"Residential North", share:0.32, capacity:190, vOffset:2},
   {id:"F2", name:"Commercial",        share:0.27, capacity:170, vOffset:0},
@@ -404,16 +462,27 @@ var FEEDERS = [
 ];
 var state;
 function freshState(){
-  return { simMinutes: 11*60, day: 1, running: true, speed: 1, cloud: 0.25,
+  return { simMinutes: 0, day: 1, running: true, speed: 1, cloud: 0.25, rngState: SIM_SEED, auditSeq: 0,
     windKw: 55, soc: 55, tempC: 27, voltFaultTicks: 0, freqFaultTicks: 0,
     anomalyCount: 0, incidentSeq: 0, history: [], alerts: [], incidents: [],
     lastAlertKey: {}, events: [], audit: [], ticks: 0,
     scenarios: {}, flisrStage: 0, flisrTicks: 0, approvalSeq: 1, approvalStatus: 'pending',
-    amiOnline: 12480, latencyMs: 240, completeness: 99.7 };
+    amiOnline: 478, latencyMs: 240, completeness: 99.7 };
 }
 state = freshState();
 function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
-function noise(amp){ return (Math.random()*2 - 1) * amp; }
+function rand(){ // mulberry32 — deterministic, same sequence in every tab
+  state.rngState = (state.rngState + 0x6D2B79F5) >>> 0;
+  var t = state.rngState;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function noise(amp){ return (rand()*2 - 1) * amp; }
+function detNoise(amp, salt){ // render-only jitter, must not consume the sim RNG
+  var x = Math.sin(state.ticks * 12.9898 + salt * 78.233) * 43758.5453;
+  return ((x - Math.floor(x)) * 2 - 1) * amp;
+}
 function hourOfDay(){ return (state.simMinutes % 1440) / 60; }
 function fmtTime(mins){
   var m = ((mins % 1440) + 1440) % 1440;
@@ -426,13 +495,14 @@ function logEvent(msg){
   state.events = state.events.slice(0, 14);
 }
 function logAudit(msg){
-  state.audit.unshift({t: stamp(), msg: msg});
-  state.audit = state.audit.slice(0, 10);
+  state.auditSeq++;
+  state.audit.unshift({seq: state.auditSeq, t: stamp(), tick: state.ticks, msg: msg});
+  state.audit = state.audit.slice(0, 50);
 }
 function expectedSolar(h, cloud){
   if(h < 6 || h > 19) return 0;
   var bell = Math.max(0, Math.sin(Math.PI * (h - 6) / 13));
-  return 185 * Math.pow(bell, 1.35) * (1 - 0.75*cloud);
+  return SOLAR_KWP * Math.pow(bell, 1.35) * (1 - 0.75*cloud); // 340 kWp, same as src/data_generator.py
 }
 function expectedLoad(h){
   var morning = 55 * Math.exp(-Math.pow(h-8.5,2)/3.2);
@@ -490,18 +560,30 @@ function step(){
   var h = hourOfDay();
   state.cloud = clamp(state.cloud + noise(0.05), 0, 0.95);
   var effCloud = clamp(state.cloud + mods.cloudBoost, 0, 0.98);
-  state.windKw = clamp(state.windKw + noise(4) + (expectedWind(h)*mods.windFactor - state.windKw)*0.08, 2, 115);
+  state.windKw = clamp(state.windKw + noise(4) + (expectedWind(h)*mods.windFactor - state.windKw)*0.08, 2, WIND_KW);
   state.tempC = clamp(24 + 7*Math.sin((h-9)*Math.PI/12) + noise(0.4), 12, 42);
-  var solar = clamp(expectedSolar(h, effCloud) + noise(4), 0, 200);
-  var wind = clamp(state.windKw + noise(2.5), 0, 120);
+  var solar = clamp(expectedSolar(h, effCloud) + noise(4), 0, SOLAR_KWP);
+  var wind = clamp(state.windKw + noise(2.5), 0, WIND_KW);
   var ev = clamp(expectedEv(h) + mods.evAdd + noise(2), 0, 160);
   var flex = clamp(38 + 14*Math.sin((h-10)*Math.PI/10) + noise(2), 8, 80);
   var load = clamp(expectedLoad(h) + mods.loadAdd + noise(7), 120, 640);
   var net = load - solar - wind;
   var batteryKw = 0, action = "hold";
-  if(net < 255 && state.soc < SOC_MAX){ action = "charge"; batteryKw = Math.min(BATTERY_KW, (255-net)*0.9); }
-  else if(net > 335 && state.soc > SOC_MIN){ action = "discharge"; batteryKw = -Math.min(BATTERY_KW, (net-335)*1.1); }
-  var dSoc = (batteryKw > 0 ? batteryKw*0.94 : batteryKw/0.94) * dtH / BATTERY_KWH * 100;
+  // Approval gate: pending/rejected recommendation never executes.
+  if(state.approvalStatus === "approved"){
+    // ONE dispatch rule everywhere (live, forecast, scenarios, backend
+    // src/battery.py): charge below median forecast net load, discharge
+    // above the 75th percentile, same coefficients.
+    var th = dispatchThresholds(mods);
+    if(net < th.median && state.soc < SOC_MAX){ action = "charge"; batteryKw = Math.min(BATTERY_KW, (th.median-net)*0.95); }
+    else if(net > th.p75 && state.soc > SOC_MIN){ action = "discharge"; batteryKw = -Math.min(BATTERY_KW, (net-th.p75)*1.15); }
+    // Clamp power to available energy/headroom so SoC can never leave [SOC_MIN, SOC_MAX].
+    var maxChargeKw = (SOC_MAX - state.soc)/100 * BATTERY_KWH / (BATT_EFF * dtH);
+    var maxDischargeKw = (state.soc - SOC_MIN)/100 * BATTERY_KWH / dtH;
+    batteryKw = clamp(batteryKw, -Math.max(0, maxDischargeKw), Math.max(0, maxChargeKw));
+    if(Math.abs(batteryKw) < 0.01){ batteryKw = 0; action = "hold"; }
+  }
+  var dSoc = (batteryKw > 0 ? batteryKw*BATT_EFF : batteryKw) * dtH / BATTERY_KWH * 100;
   state.soc = clamp(state.soc + dSoc, SOC_MIN, SOC_MAX);
   var gridNet = net + batteryKw;
   var voltage = 402 - (gridNet-260)*0.035 + noise(2.2);
@@ -509,7 +591,7 @@ function step(){
   if(state.voltFaultTicks > 0){ voltage += 36; state.voltFaultTicks--; }
   if(state.freqFaultTicks > 0){ frequency -= 0.82; state.freqFaultTicks--; }
   if(state.flisrStage === 1) voltage -= 26;
-  state.amiOnline = Math.round(clamp(state.amiOnline + noise(14), 12100, 12500));
+  state.amiOnline = Math.round(clamp(state.amiOnline + noise(2), 460, 486));
   state.latencyMs = Math.round(clamp(240 + noise(55) + (activeScenarios().length ? 60 : 0), 110, 720));
   state.completeness = clamp(99.7 + noise(0.22), 97.5, 100);
   var feeders = FEEDERS.map(function(f){
@@ -579,6 +661,17 @@ function detect(r){
     "Preserve remaining charge for critical support."); }
   if(anomalous) state.anomalyCount++;
 }
+function dispatchThresholds(mods){
+  var nets = [];
+  for(var i=0;i<24;i++){
+    var h = i;
+    nets.push(expectedLoad(h) + mods.loadAdd
+      - expectedSolar(h, clamp(state.cloud + mods.cloudBoost, 0, 0.98))
+      - expectedWind(h) * mods.windFactor);
+  }
+  nets.sort(function(a,b){return a-b;});
+  return {median: nets[12], p75: nets[18]};
+}
 function forecast24(){
   var mods = scenarioMods();
   var rows = [], startHour = Math.ceil(hourOfDay());
@@ -592,22 +685,29 @@ function forecast24(){
   var sorted = rows.map(function(r){return r.net;}).sort(function(a,b){return a-b;});
   var median = sorted[12], p75 = sorted[18];
   var soc = state.soc, charged = 0, discharged = 0, peakBefore = -1e9, peakAfter = -1e9;
+  var approved = state.approvalStatus === "approved";
   rows.forEach(function(r){
     var kw = 0;
-    if(r.net < median && soc < SOC_MAX){ kw = Math.min(BATTERY_KW, (median-r.net)*0.95); }
-    else if(r.net > p75 && soc > SOC_MIN){ kw = -Math.min(BATTERY_KW, (r.net-p75)*1.15); }
-    var dSoc = (kw > 0 ? kw*0.94 : kw/0.94) / BATTERY_KWH * 100;
-    if(soc + dSoc > SOC_MAX){ kw = (SOC_MAX-soc)/100*BATTERY_KWH/0.94; dSoc = SOC_MAX-soc; }
-    if(soc + dSoc < SOC_MIN){ kw = -(soc-SOC_MIN)/100*BATTERY_KWH*0.94; dSoc = SOC_MIN-soc; }
+    if(approved){
+      if(r.net < median && soc < SOC_MAX){ kw = Math.min(BATTERY_KW, (median-r.net)*0.95); }
+      else if(r.net > p75 && soc > SOC_MIN){ kw = -Math.min(BATTERY_KW, (r.net-p75)*1.15); }
+      // 1-hour steps: clamp to headroom/available energy (efficiency-aware).
+      kw = clamp(kw, -Math.max(0,(soc-SOC_MIN)/100*BATTERY_KWH),
+                      Math.max(0,(SOC_MAX-soc)/100*BATTERY_KWH/BATT_EFF));
+      if(Math.abs(kw) < 0.01) kw = 0;
+    }
+    var dSoc = (kw > 0 ? kw*BATT_EFF : kw) / BATTERY_KWH * 100;
     soc = clamp(soc + dSoc, SOC_MIN, SOC_MAX);
     if(kw > 0) charged += kw; else discharged += -kw;
     r.batteryKw = kw; r.action = kw > 1 ? "charge" : (kw < -1 ? "discharge" : "hold");
+    r.status = !approved ? (state.approvalStatus === "rejected" ? "REJECTED — hold" : "PENDING approval — hold")
+             : (r.action === "hold" ? "APPROVED — hold" : "APPROVED — executing");
     r.gridNet = r.net + kw; r.soc = soc;
     peakBefore = Math.max(peakBefore, r.net); peakAfter = Math.max(peakAfter, r.gridNet);
   });
   return {rows:rows, peakBefore:peakBefore, peakAfter:peakAfter, charged:charged, discharged:discharged};
 }
-function drawChart(canvas, series, colors){
+function drawChart(canvas, series, colors, xLabels){
   var ctx = canvas.getContext("2d");
   var W = canvas.width, H = canvas.height, L=52, R=12, T=14, B=26;
   ctx.clearRect(0,0,W,H);
@@ -624,6 +724,12 @@ function drawChart(canvas, series, colors){
     var v = lo + (hi-lo)*g/4, y = Y(v);
     ctx.strokeStyle = "#E3D3B4"; ctx.beginPath(); ctx.moveTo(L,y); ctx.lineTo(W-R,y); ctx.stroke();
     ctx.fillStyle = "#6B5D4A"; ctx.fillText(v.toFixed(0), L-6, y+4);
+  }
+  if(xLabels && xLabels.length){
+    ctx.textAlign = "center"; ctx.fillStyle = "#6B5D4A";
+    var stepN = Math.max(1, Math.floor(xLabels.length/6));
+    for(var li=0; li<xLabels.length; li+=stepN) ctx.fillText(xLabels[li], X(li), H-8);
+    ctx.fillText(xLabels[xLabels.length-1], X(xLabels.length-1), H-8);
   }
   series.forEach(function(s, idx){
     ctx.strokeStyle = colors[idx]; ctx.lineWidth = 2.2; ctx.lineJoin = "round"; ctx.beginPath();
@@ -661,32 +767,33 @@ function render(r, fc){
     card("Load", r.load.toFixed(1)+" kW", "total demand") +
     card("Net load", r.net.toFixed(1)+" kW", "load - solar - wind") +
     card("Grid import", r.gridNet.toFixed(1)+" kW", r.gridNet < 0 ? "exporting (reverse flow)" : "from utility grid", r.gridNet < 0 ? "warn" : "") +
-    card("Renewable share", r.renewableShare.toFixed(1)+" %", "of current load") +
+    card("Renewable share", r.renewableShare.toFixed(1)+" %", "(solar+wind)/load = ("+r.solar.toFixed(0)+"+"+r.wind.toFixed(0)+")/"+r.load.toFixed(0)) +
     card("Battery SoC", r.soc.toFixed(1)+" %", r.action+" "+Math.abs(r.batteryKw).toFixed(0)+" kW") +
     card("EV charging", r.ev.toFixed(1)+" kW", "flexible load") +
     card("Voltage", r.voltage.toFixed(1)+" V", "limits 380-420", (r.voltage>420||r.voltage<380) ? "bad" : "") +
     card("Frequency", r.frequency.toFixed(2)+" Hz", "limits 49.5-50.5", (r.frequency<49.5||r.frequency>50.5) ? "bad" : "") +
-    card("Forecast MAE", "25.92 kW", "R² 0.851 offline") +
+    card("Operator decision", "REC-"+state.approvalSeq+" "+state.approvalStatus.toUpperCase(), state.approvalStatus==="approved"?"dispatch executing":"battery holding — no dispatch") +
     card("Anomalies", state.anomalyCount, "this session") +
     card("Peak shaved", (fc.peakBefore-fc.peakAfter).toFixed(1)+" kW",
-         fc.peakBefore.toFixed(0)+" → "+fc.peakAfter.toFixed(0)+" kW forecast");
+         state.approvalStatus === "approved" ? fc.peakBefore.toFixed(0)+" → "+fc.peakAfter.toFixed(0)+" kW forecast (approved)"
+                                             : "0 until operator approves REC-"+state.approvalSeq);
   var hist = state.history.slice(-160);
   drawChart(document.getElementById("liveChart"), [
     {values: hist.map(function(x){return x.load;})},
     {values: hist.map(function(x){return x.solar;})},
     {values: hist.map(function(x){return x.wind;})},
     {values: hist.map(function(x){return x.net;})}
-  ], ["#493629","#E6A100","#3E6B8C","#B3261E"]);
+  ], ["#493629","#E6A100","#3E6B8C","#B3261E"], hist.map(function(x){return x.time;}));
   drawChart(document.getElementById("fcChart"), [
     {values: fc.rows.map(function(x){return x.net;})},
     {values: fc.rows.map(function(x){return x.gridNet;})}
-  ], ["#B3261E","#73785B"]);
+  ], ["#B3261E","#73785B"], fc.rows.map(function(x){return x.time;}));
   // topology
   document.getElementById("topoImport").textContent = r.gridNet.toFixed(0) + " kW";
   document.getElementById("topoSubV").textContent = r.voltage.toFixed(1) + " V";
   document.getElementById("topoSubF").textContent = r.frequency.toFixed(2) + " Hz";
-  document.getElementById("topoSolar").textContent = r.solar.toFixed(1) + " kW / 185 kWp";
-  document.getElementById("topoWind").textContent = r.wind.toFixed(1) + " kW / 120 kW";
+  document.getElementById("topoSolar").textContent = r.solar.toFixed(1) + " kW / 340 kWp";
+  document.getElementById("topoWind").textContent = r.wind.toFixed(1) + " kW / 190 kW";
   document.getElementById("topoBatt").textContent = r.action + " " + Math.abs(r.batteryKw).toFixed(0) + " kW · SoC " + r.soc.toFixed(0) + "%";
   document.getElementById("topoEv").textContent = r.ev.toFixed(1) + " kW charging";
   document.getElementById("topoFlex").textContent = r.flex.toFixed(1) + " kW flexible";
@@ -707,8 +814,8 @@ function render(r, fc){
     }).join("");
   // DER fleet
   var der = [
-    ["Solar PV plant","Generation","185 kWp",r.solar,r.solar/185*100,r.solar>2?"GENERATING":"NIGHT / LOW","ONLINE"],
-    ["Wind farm","Generation","120 kW",r.wind,r.wind/120*100,"GENERATING","ONLINE"],
+    ["Solar PV plant","Generation","340 kWp",r.solar,r.solar/340*100,r.solar>2?"GENERATING":"NIGHT / LOW","ONLINE"],
+    ["Wind farm","Generation","190 kW",r.wind,r.wind/190*100,"GENERATING","ONLINE"],
     ["Battery BESS","Storage","500 kWh / 150 kW",Math.abs(r.batteryKw),Math.abs(r.batteryKw)/150*100,r.action.toUpperCase()+" · SoC "+r.soc.toFixed(0)+"%","ONLINE"],
     ["EV chargers","Flexible load / V2G-ready","160 kW",r.ev,r.ev/160*100,"SMART CHARGING","ONLINE"],
     ["Flexible load (DR)","Demand response","80 kW",r.flex,r.flex/80*100,"AVAILABLE FOR DR","ONLINE"]
@@ -721,38 +828,34 @@ function render(r, fc){
         "<td>"+d[5]+'</td><td class="status ok">'+d[6]+"</td></tr>";
     }).join("");
   // telemetry panels
-  var angle = (-18 + (r.gridNet-260)*0.05 + noise(0.6));
+  var angle = (-18 + (r.gridNet-260)*0.05 + detNoise(0.6,1));
   document.getElementById("pmuPanel").innerHTML =
     kv("Frequency", r.frequency.toFixed(3)+" Hz", (r.frequency<49.5||r.frequency>50.5)?"bad-t":"ok") +
     kv("Voltage phasor", r.voltage.toFixed(1)+" V ∠ "+angle.toFixed(1)+"°") +
-    kv("ROCOF", (noise(0.02)).toFixed(3)+" Hz/s") +
-    kv("Stream rate", "50 frames/s (simulated)") +
-    kv("Time sync", "GPS / PTP locked (simulated)", "ok");
+    kv("ROCOF / stream rate / time sync", "NOT MODELLED in this demo <span class='tag design'>Design</span>", "warn-t");
   document.getElementById("scadaPanel").innerHTML =
     kv("Poll cycle", "2 s (simulated)") +
     kv("RTUs online", (state.flisrStage===1 ? "23 / 24" : "24 / 24"), state.flisrStage===1?"warn-t":"ok") +
     kv("Breakers closed", r.feeders.filter(function(f){return f.breaker.indexOf("CLOSED")>=0;}).length+" / 4 feeders") +
-    kv("Ingestion latency", state.latencyMs+" ms", state.latencyMs>500?"warn-t":"ok") +
     kv("Protocol", "IEC 61850 / DNP3 (design)");
   document.getElementById("amiPanel").innerHTML =
-    kv("Meters online", state.amiOnline.toLocaleString()+" / 12,500") +
+    kv("Meters online", state.amiOnline+" / 486 (microgrid scale, simulated)") +
     kv("Data completeness", state.completeness.toFixed(1)+" %", state.completeness<98.5?"warn-t":"ok") +
     kv("Interval reads", "15-min (simulated)") +
     kv("Last collection", r.time+" (simulated)") +
     kv("Two-way comms", "ENABLED (simulated)", "ok");
   // architecture layers
   var layers = [
-    ["Physical & Edge","Solar, wind, battery, EV, meters, sensors, PMUs", 99.2],
-    ["Data Acquisition","SCADA, IoT gateways, smart-meter APIs, MQTT / OPC UA", 98.7],
-    ["Data Management","Validation, cleaning, stream processing, time-series storage", state.completeness],
-    ["AI & Intelligence","Renewable forecasting, load prediction, anomaly detection", 97.9],
-    ["DER Orchestration & Optimisation","Battery scheduling, load balancing, stability recommendations", 98.4],
-    ["Operations, Security & Visualisation","Dashboards, alerts, RBAC access control, audit logs", 99.5]
+    ["Physical & Edge","Solar 340 kWp, wind 190 kW, battery, EV, meters, sensors, micro-PMUs","Simulated"],
+    ["Data Acquisition","CSV ingestion implemented; SCADA / MQTT / OPC UA are design reference","Implemented + Design"],
+    ["Data Management","Validation, cleaning, de-duplication, lag/rolling features (src/pipeline.py)","Implemented"],
+    ["AI & Intelligence","Random Forest forecasting + Isolation Forest anomaly detection (offline)","Implemented"],
+    ["DER Orchestration & Optimisation","Rule-based battery dispatch, approval-gated in this demo","Implemented"],
+    ["Operations, Security & Visualisation","Dashboard, alerts, approval gate, in-memory audit log (RBAC planned)","Implemented + Design"]
   ];
   document.getElementById("layersPanel").innerHTML = layers.map(function(l,i){
-    var health = clamp(l[2] + noise(0.25), 90, 100);
-    return '<div class="layer"><div class="num">'+(i+1)+'</div><div><b>'+l[0]+'</b><p>'+l[1]+' <span class="tag sim">Simulated health</span></p></div>'+
-      '<div class="health"><span class="status '+(health>97?"ok":"warn-t")+'">'+(health>97?"HEALTHY":"DEGRADED")+'</span><br><small class="note">'+health.toFixed(1)+'%</small></div></div>';
+    return '<div class="layer"><div class="num">'+(i+1)+'</div><div><b>'+l[0]+'</b><p>'+l[1]+'</p></div>'+
+      '<div class="health"><span class="status info-t">'+l[2]+'</span></div></div>';
   }).join("");
   // alerts & incidents
   document.getElementById("alerts").innerHTML = state.alerts.length
@@ -777,14 +880,14 @@ function render(r, fc){
     var ap = document.getElementById("approvalPanel");
     if(state.approvalStatus === "pending"){
       ap.innerHTML = "<b>Operator approval required — REC-" + state.approvalSeq + "</b> <span class='tag sim'>Simulated</span><br>" +
-        "Recommendation: discharge battery up to 150 kW at the forecast peak and arm demand response (" + r.flex.toFixed(0) + " kW flexible load). No switching happens until you decide." +
+        "Recommendation: discharge battery up to 150 kW at the forecast peak and arm demand response (" + r.flex.toFixed(0) + " kW flexible load). <b>While pending, the battery holds and the schedule below does not execute.</b> Approve to execute it; reject to keep holding." +
         "<br><button type='button' class='approve' data-approve='1'>Approve dispatch</button>" +
         "<button type='button' class='reject' data-reject='1'>Reject</button>";
     } else {
       ap.innerHTML = "<b>REC-" + state.approvalSeq + " " + state.approvalStatus.toUpperCase() + " by operator</b> <span class='tag sim'>Simulated</span><br>" +
         (state.approvalStatus === "approved"
-          ? "Dispatch authorised in this demo and written to the audit log. In a real grid this is where the control command would be sent."
-          : "Recommendation rejected; platform keeps monitoring and will re-recommend if conditions worsen.") +
+          ? "Dispatch is EXECUTING: schedule rows below are marked APPROVED — executing, battery SoC now moves, and the decision is in the audit log."
+          : "Recommendation rejected: battery stays on hold, schedule rows show REJECTED — hold, and the decision is in the audit log.") +
         "<br><button type='button' data-newrec='1'>Request new recommendation</button>";
     }
   }
@@ -802,12 +905,16 @@ function render(r, fc){
   document.getElementById("dispatchSummary").textContent =
     "Battery "+BATTERY_KWH+" kWh / "+BATTERY_KW+" kW: forecast peak "+fc.peakBefore.toFixed(1)+" → "+
     fc.peakAfter.toFixed(1)+" kW (-"+pct.toFixed(1)+"%), charged "+fc.charged.toFixed(0)+
-    " kWh, discharged "+fc.discharged.toFixed(0)+" kWh over the next 24 hours. Operator approval required before dispatch.";
+    " kWh, discharged "+fc.discharged.toFixed(0)+" kWh over the next 24 hours. " +
+    (state.approvalStatus === "approved" ? "REC-"+state.approvalSeq+" approved — executing."
+      : state.approvalStatus === "rejected" ? "REC-"+state.approvalSeq+" rejected — battery holding, no dispatch."
+      : "Awaiting operator approval — battery holding, no dispatch yet.");
   document.getElementById("dispatchTable").innerHTML =
-    "<tr><th>Time</th><th>Forecast net load</th><th>Battery kW</th><th>Action</th><th>Grid net load</th><th>SoC %</th></tr>" +
+    "<tr><th>Time</th><th>Forecast net load</th><th>Battery kW</th><th>Action</th><th>Status</th><th>Grid net load</th><th>SoC %</th></tr>" +
     fc.rows.map(function(x){
-      return "<tr><td>"+x.time+"</td><td>"+x.net.toFixed(1)+"</td><td>"+x.batteryKw.toFixed(1)+
-        '</td><td class="'+x.action+'">'+x.action+"</td><td>"+x.gridNet.toFixed(1)+"</td><td>"+x.soc.toFixed(1)+"</td></tr>";
+      var cls = x.status.indexOf("executing") >= 0 ? "executing" : "holdrow";
+      return '<tr class="'+cls+'"><td>'+x.time+"</td><td>"+x.net.toFixed(1)+"</td><td>"+x.batteryKw.toFixed(1)+
+        '</td><td class="'+x.action+'">'+x.action+"</td><td>"+x.status+"</td><td>"+x.gridNet.toFixed(1)+"</td><td>"+x.soc.toFixed(1)+"</td></tr>";
     }).join("");
   // stability
   document.getElementById("voltVal").textContent = r.voltage.toFixed(1)+" V";
@@ -832,15 +939,13 @@ function render(r, fc){
   // sysops
   var uptimeMin = state.ticks * 5 * state.speed;
   document.getElementById("sysopsCards").innerHTML =
-    card("Service availability", "99.95 %", "simulated, 30-day") +
-    card("Data completeness", state.completeness.toFixed(1)+" %", "valid / expected records") +
-    card("Ingestion latency", state.latencyMs+" ms", "field to platform") +
-    card("API response", Math.round(clamp(95+noise(25),40,320))+" ms", "p95 simulated") +
-    card("Detection accuracy", "94.2 %", "simulated evaluation") +
-    card("MTTR", "18 min", "mean time to recovery") +
-    card("DER availability", "97.8 %", "fleet ready") +
-    card("Session uptime", Math.floor(uptimeMin/60)+"h "+Math.floor(uptimeMin%60)+"m", "simulated clock") +
-    card("CPU / Memory", Math.round(clamp(38+noise(7),12,88))+"% / "+Math.round(clamp(54+noise(5),25,90))+"%", "platform services");
+    card("Automated tests", "33 passed", "pytest + CI smoke test (real)") +
+    card("Rows processed", "696", "synthetic hourly records, seed 42 (real)") +
+    card("Data completeness", "100 %", "0 missing, 0 duplicate timestamps (real, offline)") +
+    card("Detection precision / recall", "17.6% / 50.0%", "real offline, synthetic hold-out (F1 26.1%)") +
+    card("Dispatch policy", "median / p75 rule", "one rule: live, forecast, scenarios, backend") +
+    card("Session sim time", Math.floor(uptimeMin/60)+"h "+Math.floor(uptimeMin%60)+"m", "simulated clock this session") +
+    card("Availability / MTTR", "not measured", "no production deployment to measure");
   // security
   document.getElementById("securityPanel").innerHTML =
     kv("Audit logging", "DEMONSTRATED in this demo <span class='tag impl'>Implemented</span>", "ok") +
@@ -939,11 +1044,11 @@ document.getElementById("approvalPanel").addEventListener("click", function(ev){
   if(!t || !t.getAttribute) return;
   if(t.getAttribute("data-approve")){
     state.approvalStatus = "approved";
-    logAudit("Operator APPROVED recommendation REC-" + state.approvalSeq + " (battery dispatch + demand response, simulated).");
+    logAudit("Operator APPROVED REC-" + state.approvalSeq + " — battery dispatch now EXECUTING (schedule rows marked APPROVED), SoC will move within 20-90% window (simulated).");
     logEvent("REC-" + state.approvalSeq + " approved by operator.");
   } else if(t.getAttribute("data-reject")){
     state.approvalStatus = "rejected";
-    logAudit("Operator REJECTED recommendation REC-" + state.approvalSeq + " (simulated).");
+    logAudit("Operator REJECTED REC-" + state.approvalSeq + " — battery remains on HOLD, no dispatch executed (simulated).");
     logEvent("REC-" + state.approvalSeq + " rejected by operator.");
   } else if(t.getAttribute("data-newrec")){
     state.approvalSeq++; state.approvalStatus = "pending";
@@ -980,16 +1085,93 @@ function calcUseCase(){
 ["ucDemand","ucSolar","ucWind","ucBattery"].forEach(function(id){
   document.getElementById(id).addEventListener("input", calcUseCase);
 });
+var FEATURE_IMPORTANCE = [
+  ["net_load_lag_1", 35.79], ["hour_cos", 18.97], ["hour", 12.21], ["wind_speed_ms", 9.27],
+  ["cloud_cover_pct", 6.03], ["solar_lag_1", 5.89], ["load_lag_1", 4.62], ["load_lag_24", 2.01]
+];
+function renderFeatureImportance(){
+  document.getElementById("featureImportance").innerHTML = FEATURE_IMPORTANCE.map(function(f){
+    return '<div class="featbar"><span>'+f[0]+'</span><div class="bar"><i style="width:'+(f[1]/35.79*100).toFixed(1)+'%"></i></div><b>'+f[1].toFixed(2)+'%</b></div>';
+  }).join("") + '<p class="note">Top 8 of 16 features; full list in <code>models/metrics.json</code>. Lag-1 net load dominates — expected, and a reason the synthetic R² flatters the model.</p>';
+}
+function scenarioDay(mods, faultHour){
+  var rows = [];
+  for(var h=0; h<24; h++){
+    var solar = expectedSolar(h, clamp(0.25 + mods.cloudBoost, 0, 0.98));
+    var wind = expectedWind(h) * mods.windFactor;
+    var load = expectedLoad(h) + mods.loadAdd;
+    rows.push({hour:h, net: load - solar - wind});
+  }
+  var sorted = rows.map(function(r){return r.net;}).sort(function(a,b){return a-b;});
+  var median = sorted[12], p75 = sorted[18], soc = 55;
+  var peakBefore = -1e9, peakAfter = -1e9, minVolt = 1e9, peakHour = 0;
+  rows.forEach(function(r){
+    var kw = 0;
+    if(r.net < median) kw = Math.min(BATTERY_KW, (median-r.net)*0.95);
+    else if(r.net > p75) kw = -Math.min(BATTERY_KW, (r.net-p75)*1.15);
+    kw = clamp(kw, -Math.max(0,(soc-SOC_MIN)/100*BATTERY_KWH),
+                    Math.max(0,(SOC_MAX-soc)/100*BATTERY_KWH/BATT_EFF));
+    soc = clamp(soc + (kw > 0 ? kw*BATT_EFF : kw)/BATTERY_KWH*100, SOC_MIN, SOC_MAX);
+    r.gridNet = r.net + kw;
+    var volt = 402 - (r.gridNet-260)*0.035 - (faultHour === r.hour ? 26 : 0);
+    if(r.net > peakBefore){ peakBefore = r.net; peakHour = r.hour; }
+    peakAfter = Math.max(peakAfter, r.gridNet);
+    minVolt = Math.min(minVolt, volt);
+  });
+  var recovery = "—";
+  for(var i=peakHour+1; i<24; i++){ if(rows[i].gridNet < 340){ recovery = (i-peakHour)+" h after peak"; break; } }
+  if(recovery === "—") recovery = "not within 24 h";
+  return {peakBefore:peakBefore, peakAfter:peakAfter, minVolt:minVolt, recovery:recovery, peakHour:peakHour};
+}
+function renderScenarioResults(){
+  var defs = [
+    ["Normal operation", {cloudBoost:0, windFactor:1, loadAdd:0}, -1],
+    ["Cloudy day", {cloudBoost:0.55, windFactor:1, loadAdd:0}, -1],
+    ["Wind drop", {cloudBoost:0, windFactor:0.25, loadAdd:0}, -1],
+    ["Peak demand (+95 kW)", {cloudBoost:0, windFactor:1, loadAdd:95}, -1],
+    ["EV surge (+68 kW)", {cloudBoost:0, windFactor:1, loadAdd:68}, -1],
+    ["Feeder fault F3 (FLISR, 1 h dip)", {cloudBoost:0, windFactor:1, loadAdd:0}, 19]
+  ];
+  document.getElementById("scenarioTable").innerHTML =
+    "<tr><th>Scenario</th><th>Peak net load before</th><th>Peak after approved dispatch</th><th>Min voltage</th><th>Recovery</th></tr>" +
+    defs.map(function(d){
+      var r = scenarioDay(d[1], d[2]);
+      return "<tr><td>"+d[0]+"</td><td>"+r.peakBefore.toFixed(1)+" kW at "+fmtTime(r.peakHour*60)+"</td><td>"+
+        r.peakAfter.toFixed(1)+" kW</td><td>"+r.minVolt.toFixed(1)+" V</td><td>"+r.recovery+"</td></tr>";
+    }).join("");
+}
+document.getElementById("exportAuditBtn").addEventListener("click", function(){
+  var payload = JSON.stringify({exported_from: "Smart Grid AIOps Control Center (in-memory demo audit log)",
+    seed: SIM_SEED, entries: state.audit.slice().reverse()}, null, 2);
+  if(typeof Blob === "undefined" || typeof URL === "undefined" || !URL.createObjectURL) return;
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([payload], {type: "application/json"}));
+  a.download = "aiops-audit-log.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  logAudit("Operator exported audit log as JSON (in-memory demo).");
+});
+function deterministicTickIndex(){
+  return Math.floor((Date.now() - CLOCK_EPOCH_MS) / 1000);
+}
 function seed(){
-  logEvent("Control center initialised on synthetic data. Monitoring feeders F1–F4 and DER fleet.");
-  logAudit("Operator session started with MFA + RBAC (simulated).");
-  logAudit("Audit logging active; critical actions require operator approval.");
-  for(var i=0;i<60;i++) step();
+  logEvent("Control center initialised on synthetic data (deterministic seed 42). Monitoring feeders F1–F4 and DER fleet.");
+  logAudit("Demo operator session started — authentication not implemented (no MFA/RBAC in this demo).");
+  logAudit("In-memory audit log active; critical actions require operator approval. Pending recommendation = battery holds.");
+  // Replay deterministically from the shared clock origin: one full sim day
+  // plus the current position in today, so any tab at the same real second
+  // lands on identical values at 1x with no interaction.
+  var idx = deterministicTickIndex();
+  var stepsToday = ((idx % 288) + 288) % 288;
+  state.day = (Math.floor(idx / 288) % 365) + 1; // sim day-of-year
+  for(var i=0;i<288+stepsToday;i++) step();
+  renderFeatureImportance();
+  renderScenarioResults();
   calcUseCase();
   tickOnce();
 }
 seed();
-setInterval(tick, TICK_MS);
+// Align ticks to wall-clock second boundaries so tabs stay in step.
+setTimeout(function(){ tick(); setInterval(tick, TICK_MS); }, 1000 - (Date.now() % 1000));
 </script>
 </body>
 </html>

@@ -14,7 +14,7 @@ def test_baselines_match_known_lags():
     result = baselines(_frame())
     assert result["persistence_24h"]["mae_kw"] == 24
     assert result["seasonal_naive_168h"]["mae_kw"] == 168
-    assert result["persistence_24h"]["rows_compared"] == 176
+    assert result["persistence_24h"]["rows_compared"] == 40  # final 20% hold-out, same rows as the ML model
 
 
 def test_data_quality_counts_missing_and_duplicates():
