@@ -5,9 +5,6 @@ on:
     paths:
       - ".github/workflows/extract-update.yml"
   workflow_dispatch:
-permissions:
-  contents: write
-  workflows: write
 jobs:
   extract:
     runs-on: ubuntu-latest
